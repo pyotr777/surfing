@@ -37,3 +37,12 @@
 .forecast-status-key li { margin: .5rem 0; }
 
 .forecast-values abbr[title] { text-decoration: none; cursor: help; }
+
+.history-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; margin: 1.5rem 0; }
+.history-controls label { display: flex; flex-direction: column; gap: .4rem; font-size: .9rem; }
+.history-controls select, .history-controls input { box-sizing: border-box; max-width: 100%; padding: .55rem; min-height: 2.8rem; border: 1px solid var(--bark); background: var(--kapa-warm); color: var(--char); font: inherit; }
+.history-controls button { min-height: 2.8rem; }
+.forecast-grid--history { grid-template-columns: minmax(0, 30rem); }
+.history-archive-note { font-size: .9rem; }
+.history-page [hidden] { display: none; }
+@media (max-width: 600px) { .history-controls label, .history-controls button { width: 100%; } }

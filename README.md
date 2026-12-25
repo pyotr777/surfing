@@ -114,6 +114,19 @@ languages. The spot's coordinates, clean-wind range (`wind`) and swell range
 (`swell`) come from `SPOTS`; missing inputs produce grey status dots.
 The diagrams show offshore swell, not measured breaking wave heights at the beach.
 
+The Spots overview also links to `spots/history.html` (and its translated pages).
+Visitors choose a spot and an hourly timestamp in Japan time to display the same
+diagram and ratings using Open-Meteo's Historical Forecast API. Wind uses the
+weather archive; wave components use `meteofrance_wave` with `cell_selection=sea`.
+This is an archive of model estimates, not station observations or an exact old
+forecast issuance. Availability varies by location and date. The page offers dates
+from 2022 through yesterday and shows missing values as dashes with grey dots.
+The selected spot and timestamp are preserved in the URL and language links.
+The historical table also compares secondary swell and available peak periods.
+MFWAM swell and combined-wave peak periods remain separate from the combined-wave
+peak period queried from ECMWF WAM; missing values are never substituted across models.
+These extra rows are for comparison and do not alter the diagram or condition ratings.
+
 ## Sources and scope
 
 Spot profiles are compiled from published surf guides and local mapping. They are intended as an orientation tool, not a forecast or a guarantee of conditions. The illustrated overview map is based on Natural Earth data (public domain); interactive area maps use OpenStreetMap tiles under their applicable terms.

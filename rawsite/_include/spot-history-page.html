@@ -1,0 +1,101 @@
+<script type="text/python">
+import html
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sitedata as S
+from spots import SPOTS
+
+lang = S.lang_of(page_file)
+b = S.base_url(page_file)
+COPY = {'en': {'title': 'Past conditions',
+        'description': 'Explore past wind and waves at Japan’s surf spots using Open-Meteo model data.',
+        'home': 'Home',
+        'spots': 'Spots',
+        'spot': 'Spot',
+        'date': 'Date',
+        'time': 'Time (JST)',
+        'show': 'Show conditions',
+        'result': 'Conditions',
+        'loading': 'Loading past conditions…',
+        'intro': 'Conditions for the selected hour, in Japan time (JST).',
+        'about': 'Choose a spot, date and hour to see past wind, wind waves and swell. These are '
+                 'archived model estimates, not measurements at the beach.',
+        'archive': 'Wind: Open-Meteo Historical Forecast. Waves: Météo-France MFWAM. Availability '
+                   'varies by date and location; missing values appear as dashes with grey dots.',
+        'nojs': 'JavaScript is required to load past conditions.'},
+ 'ru': {'title': 'Прошлые условия',
+        'description': 'История ветра, ветровых волн и свелла на спотах Японии по модельным данным '
+                       'Open-Meteo.',
+        'home': 'Главная',
+        'spots': 'Споты',
+        'spot': 'Спот',
+        'date': 'Дата',
+        'time': 'Время (JST)',
+        'show': 'Показать условия',
+        'result': 'Условия',
+        'loading': 'Загружаем прошлые условия…',
+        'intro': 'Условия для выбранного часа по японскому времени (JST).',
+        'about': 'Выберите спот, дату и час, чтобы посмотреть прошлый ветер, ветровые волны и свелл. '
+                 'Это архивные модельные оценки, а не измерения на пляже.',
+        'archive': 'Ветер: Open-Meteo Historical Forecast. Волны: Météo-France MFWAM. Доступность '
+                   'зависит от даты и места; пропуски обозначены прочерками и серыми кружками.',
+        'nojs': 'Для загрузки прошлых условий нужен JavaScript.'},
+ 'ja': {'title': '過去のコンディション',
+        'description': 'Open-Meteoのモデルデータで、日本のサーフポイントの過去の風・風波・うねりを確認できます。',
+        'home': 'ホーム',
+        'spots': 'スポット',
+        'spot': 'ポイント',
+        'date': '日付',
+        'time': '時刻（日本時間）',
+        'show': 'コンディションを表示',
+        'result': 'コンディション',
+        'loading': '過去のデータを読み込み中…',
+        'intro': '選択した時刻のコンディションです。時刻は日本時間（JST）です。',
+        'about': 'ポイントと日時を選ぶと、過去の風・風波・うねりを確認できます。過去の予報モデルに基づく推定値で、海岸での実測値ではありません。',
+        'archive': '風：Open-Meteo Historical Forecast。波：Météo-France '
+                   'MFWAM。日付や場所によって取得できるデータが異なります。欠測値は「—」と灰色の丸で表示します。',
+        'nojs': '過去のデータを表示するにはJavaScriptが必要です。'}}
+ui = COPY[lang]
+e = html.escape
+head, _ = include("head.html")
+header, _ = include("header.html")
+footer, _ = include("footer.html")
+print('<!DOCTYPE html>')
+print(f'<html lang="{lang}"><head>')
+print(head)
+print(f'<title>{e(ui["title"])} — Surf Japan</title>')
+print(f'<meta name="language" content="{lang}">')
+print(f'<meta name="description" content="{e(ui["description"], quote=True)}">')
+print(f'<link rel="stylesheet" href="{b}css/spot-forecast.css">')
+print('</head><body>')
+print(header)
+print('<main id="main"><article class="article history-page">')
+print(f'<nav class="crumbs" aria-label="breadcrumb"><ol><li><a href="{b}{S.localize("index.html", lang)}">{ui["home"]}</a></li><li><a href="{S.localize("index.html", lang)}">{ui["spots"]}</a></li><li aria-current="page">{e(ui["title"])}</li></ol></nav>')
+print(f'<h1>{e(ui["title"])}</h1>')
+print(f'<p>{e(ui["about"])}</p>')
+print('<form class="history-controls" id="history-controls">')
+print(f'<label>{e(ui["spot"])}<select name="spot" required>')
+for spot_id, spot in SPOTS.items():
+    if not spot.get("coordinates") or not spot.get("summary"):
+        continue
+    lat, lon = spot["coordinates"]
+    name = spot["title"][lang]
+    area = S.AREAS_META[spot["area"]][lang]
+    print(f'<option value="{e(spot_id, quote=True)}" data-name="{e(name, quote=True)}" data-lat="{lat}" data-lon="{lon}" data-clean-wind="{e(spot.get("wind", ""), quote=True)}" data-swell-range="{e(spot.get("swell", ""), quote=True)}">{e(area)} — {e(name)}</option>')
+print('</select></label>')
+print(f'<label>{e(ui["date"])}<input type="date" name="date" min="2022-01-01" required></label>')
+print(f'<label>{e(ui["time"])}<input type="time" name="time" step="3600" value="09:00" required></label>')
+print(f'<button class="action-button" type="submit">{e(ui["show"])}</button>')
+print('</form>')
+print(f'<p class="history-archive-note">{e(ui["archive"])} <a href="https://open-meteo.com/en/docs/historical-forecast-api">Open-Meteo</a> · <a href="https://doi.org/10.48670/moi-00017">Météo-France / Copernicus Marine</a></p>')
+print(f'<section class="spot-forecast" data-forecast data-mode="history" data-lang="{lang}" data-history-intro="{e(ui["intro"], quote=True)}" data-loading="{e(ui["loading"], quote=True)}" data-result="{e(ui["result"], quote=True)}" aria-labelledby="forecast-title" hidden>')
+print(f'<h2 id="forecast-title">{e(ui["result"])}</h2><div class="forecast-content" aria-live="polite"></div>')
+print('</section>')
+print(f'<noscript>{e(ui["nojs"])}</noscript>')
+print('</article></main>')
+print(footer)
+print(f'<script src="{b}js/spot-forecast.js" defer></' + 'script>')
+print(f'<script src="{b}js/spot-history.js" defer></' + 'script>')
+print('</body></html>')
+</script>
