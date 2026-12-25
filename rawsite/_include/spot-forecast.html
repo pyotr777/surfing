@@ -1,0 +1,24 @@
+<script type="text/python">
+import html
+from spots import SPOTS
+import sitedata as S
+
+lang = S.lang_of(page_file)
+b = S.base_url(page_file)
+detail = SPOTS[params["spot"]]
+lat, lon = detail["coordinates"]
+wind_range = html.escape(detail.get("wind", ""), quote=True)
+swell_range = html.escape(detail.get("swell", ""), quote=True)
+labels = {
+    "en": ("Forecast", "Loading forecast…", "Forecast requires JavaScript."),
+    "ru": ("Прогноз", "Загружаем прогноз…", "Для прогноза нужен JavaScript."),
+    "ja": ("予報", "予報を読み込み中…", "予報の表示にはJavaScriptが必要です。"),
+}
+title, loading, no_js = labels[lang]
+print(f'<section class="spot-forecast" aria-labelledby="forecast-title" data-forecast data-lat="{lat}" data-lon="{lon}" data-lang="{lang}" data-clean-wind="{wind_range}" data-swell-range="{swell_range}">')
+print(f'<h2 id="forecast-title">{html.escape(title)}</h2>')
+print(f'<div class="forecast-content" aria-live="polite">{html.escape(loading)}</div>')
+print(f'<noscript>{html.escape(no_js)}</noscript>')
+print('</section>')
+print(f'<script src="{b}js/spot-forecast.js" defer></' + 'script>')
+</script>

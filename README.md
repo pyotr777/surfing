@@ -103,6 +103,17 @@ rawsite/
 tools/                                       one-off artwork helpers
 ```
 
+## Spot forecasts
+
+Every detailed spot page displays an hourly Open-Meteo forecast for the hours
+nearest to +3, +6 and +9 hours, in Japan time. The browser fetches wind and marine
+forecasts when the page loads; the static build needs no weather API requests.
+The shared `spot-forecast.html`, `js/spot-forecast.js` and `css/spot-forecast.css`
+render the diagrams, values, colour scales and status explanations in all three
+languages. The spot's coordinates, clean-wind range (`wind`) and swell range
+(`swell`) come from `SPOTS`; missing inputs produce grey status dots.
+The diagrams show offshore swell, not measured breaking wave heights at the beach.
+
 ## Sources and scope
 
 Spot profiles are compiled from published surf guides and local mapping. They are intended as an orientation tool, not a forecast or a guarantee of conditions. The illustrated overview map is based on Natural Earth data (public domain); interactive area maps use OpenStreetMap tiles under their applicable terms.

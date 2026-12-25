@@ -1,0 +1,39 @@
+.spot-forecast { margin: 3rem 0; padding: 1.5rem; background: #f3f5f2; border: 2px solid var(--bark); }
+.spot-forecast h2 { margin-top: 0; }
+/* Forecast notes and legend copy use the full width of their container. */
+.article .spot-forecast p { max-width: none; }
+.forecast-intro, .forecast-note, .forecast-source, .forecast-status { font-size: .9rem; }
+.forecast-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0; }
+.forecast-card { background: #fff; padding: 1rem; border: 1px solid #d7e0dc; }
+.forecast-card h3 { margin: 0 0 .65rem; font-size: 1.1rem; }
+.forecast-source { margin-bottom: 0; }
+@media (max-width: 700px) { .forecast-grid { grid-template-columns: 1fr; } }
+.forecast-diagram { display: block; width: 100%; max-width: 360px; margin: 0 auto; overflow: visible; }
+.forecast-compass { font: 11px system-ui, sans-serif; fill: #6a7774; }
+.forecast-wind-speed { font: 600 13px system-ui, sans-serif; fill: #243c39; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+.forecast-card h3 { text-align: center; }
+.forecast-legend { font-size: .9rem; margin: 1.5rem 0; }
+.forecast-legend summary { cursor: pointer; font-weight: 600; }
+.forecast-legend p { margin: .65rem 0; }
+.forecast-colour-scale { display: flex; max-width: 620px; gap: 3px; }
+.forecast-colour-scale span { flex: 1; min-width: 0; text-align: center; font: .75rem system-ui, sans-serif; padding-top: .3rem; }
+.forecast-values { margin: 0; font-size: .85rem; line-height: 1.5; border-top: 1px solid #e3e9e6; }
+.forecast-values th, .forecast-values td { padding: .5rem 0; vertical-align: top; border-bottom: 1px solid #e3e9e6; }
+.forecast-values th { font-weight: 600; text-align: left; padding-right: .6rem; }
+.forecast-values td { text-align: right; font-variant-numeric: tabular-nums; }
+.forecast-values tbody tr:nth-child(even) { background: transparent; }
+.forecast-height-legend { font-size: .9rem; margin: 1.5rem 0; }
+.forecast-height-legend p { margin-bottom: .5rem; }
+
+.forecast-dot { display: inline-block; width: .65rem; height: .65rem; margin-right: .4rem; border: 1px solid rgba(0,0,0,.18); border-radius: 50%; vertical-align: .02em; flex-shrink: 0; }
+.forecast-dot--red { background: #d34438; }
+.forecast-dot--yellow { background: #e8b72f; }
+.forecast-dot--green { background: #389463; }
+.forecast-dot--grey { background: #999f9d; }
+
+.forecast-legend h3 { font-size: 1.05rem; margin: 1.5rem 0 .75rem; }
+.forecast-legend h4 { font-size: .95rem; margin: 1rem 0 .5rem; }
+.forecast-status-key { list-style: none; padding: 0; margin: 0; }
+.forecast-status-key li { margin: .5rem 0; }
+
+.forecast-values abbr[title] { text-decoration: none; cursor: help; }

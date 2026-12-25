@@ -1,0 +1,275 @@
+(() => {
+  'use strict';
+  const root = document.querySelector('[data-forecast]');
+  if (!root) return;
+  const content = root.querySelector('.forecast-content');
+  const lang = root.dataset.lang;
+  const copy = {
+    ru: {intro: 'Ближайшие прогнозные часы к +3, +6 и +9 часам от текущего времени. Время японское (JST).', wind: 'Ветер', windWaves: 'Ветровая волна', swell: 'Свелл', empty: 'Нет данных', errorWind: 'Не удалось загрузить данные о ветре.', errorSea: 'Не удалось загрузить данные о волнах.', note: 'Направление показывает, откуда приходит ветер или волна. Свелл в море не равен высоте прибоя на пляже.', source: 'Данные: Open-Meteo', coords: 'Координаты прогноза для волн'},
+    en: {intro: 'Forecast hours nearest to 3, 6 and 9 hours from now. Times are Japan time (JST).', wind: 'Wind', windWaves: 'Wind waves', swell: 'Swell', empty: 'No data', errorWind: 'Wind data could not be loaded.', errorSea: 'Wave data could not be loaded.', note: 'Direction shows where wind or waves come from. Offshore swell height is not breaking wave height at the beach.', source: 'Data: Open-Meteo', coords: 'Wave model grid cell'},
+    ja: {intro: '現在から3・6・9時間後に最も近い予報時刻です。時刻は日本時間です。', wind: '風', windWaves: '風波', swell: 'うねり', empty: 'データなし', errorWind: '風のデータを取得できませんでした。', errorSea: '波のデータを取得できませんでした。', note: '風向・波向は吹いてくる・波が来る方向です。沖合のうねりの高さは海岸で崩れる波の高さとは異なります。', source: 'データ：Open-Meteo', coords: '波浪モデルの格子点'}
+  }[lang] || {};
+  const locale = {ru: 'ru-RU', en: 'en-GB', ja: 'ja-JP'}[lang] || 'en-GB';
+  const lat = root.dataset.lat, lon = root.dataset.lon;
+  const common = {latitude: lat, longitude: lon, timezone: 'Asia/Tokyo', timeformat: 'unixtime', forecast_days: '2'};
+  const weather = new URL('https://api.open-meteo.com/v1/forecast');
+  weather.search = new URLSearchParams({...common, hourly: 'wind_speed_10m,wind_direction_10m', wind_speed_unit: 'ms'});
+  const marine = new URL('https://marine-api.open-meteo.com/v1/marine');
+  marine.search = new URLSearchParams({...common, hourly: 'wind_wave_height,wind_wave_direction,wind_wave_period,swell_wave_height,swell_wave_direction,swell_wave_period'});
+  const get = async url => {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    if (!data.hourly || !Array.isArray(data.hourly.time)) throw new Error('Invalid response');
+    return data;
+  };
+  const add = (parent, tag, value, className) => {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    el.textContent = value;
+    parent.append(el);
+    return el;
+  };
+  const value = (data, name, timestamp) => {
+    const i = data?.hourly?.time?.indexOf(timestamp) ?? -1;
+    const n = i < 0 ? null : data.hourly[name]?.[i];
+    return typeof n === 'number' && Number.isFinite(n) ? n : null;
+  };
+  const number = (n, digits = 1) => n == null ? '—' : n.toLocaleString(lang === 'ru' ? 'en-GB' : locale, {maximumFractionDigits: digits});
+  const compassPoints = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+  const direction = n => n == null ? '—' : compassPoints[Math.round(((n % 360 + 360) % 360) / 22.5) % 16];
+  // Direction intervals are inclusive and clockwise, including ranges crossing north.
+  const bearing = degrees => ((degrees % 360) + 360) % 360;
+  const parseRange = text => {
+    const parts = (text || '').split('-').map(part => compassPoints.indexOf(part.trim()));
+    if (parts.length < 1 || parts.length > 2 || parts.some(n => n < 0)) return null;
+    return [parts[0] * 22.5, parts[parts.length - 1] * 22.5];
+  };
+  const inRange = (d, range) => bearing(d - range[0]) <= bearing(range[1] - range[0]);
+  const valid = (...values) => values.every(v => typeof v === 'number' && Number.isFinite(v) && v >= 0);
+  const windStatus = (d, speed, range) => {
+    if (!range || !valid(d, speed)) return 'grey';
+    const offshore = inRange(d, range);
+    if (speed > (offshore ? 9 : 5)) return 'red';
+    if (speed > (offshore ? 5 : 3)) return 'yellow';
+    return 'green';
+  };
+  const windWaveStatus = (d, height, range) => {
+    if (!range || !valid(d, height)) return 'grey';
+    // Expand only the wind-wave exposure interval by one compass point per edge.
+    const span = Math.min(360, bearing(range[1] - range[0]) + 45);
+    const exposed = bearing(d - range[0] + 22.5) <= span;
+    if (exposed && height > 0.5) return 'red';
+    if (exposed && height >= 0.2) return 'yellow';
+    return 'green';
+  };
+  const swellStatus = (d, height, period, range) => {
+    if (!range || !valid(d, height, period)) return 'grey';
+    if (!inRange(d, range) || height < 0.2 || height > 2) return 'red';
+    if (height < 0.3 || height >= 1.7 || period < 8) return 'yellow';
+    return 'green';
+  };
+  const cleanWindRange = parseRange(root.dataset.cleanWind);
+  const swellRange = parseRange(root.dataset.swellRange);
+  const statusLabels = {
+    ru: {red: 'Красный', yellow: 'Жёлтый', green: 'Зелёный', grey: 'Недостаточно данных'},
+    en: {red: 'Red', yellow: 'Yellow', green: 'Green', grey: 'Insufficient data'},
+    ja: {red: '赤', yellow: '黄', green: '緑', grey: 'データ不足'}
+  }[lang];
+  const statusLegend = {
+    "ru": {
+      "title": "Кружки в таблицах",
+      "ranges": "Офшор — {wind}, подходящий свелл — {swell}. Направления: откуда.",
+      "wind": [
+        "Не офшор: скорость больше 5 м/с. Офшор: больше 9 м/с.",
+        "Не офшор: скорость от 3 до 5 м/с. Офшор: от 5 до 9 м/с.",
+        "Не офшор: скорость до 3 м/с. Офшор: до 5 м/с."
+      ],
+      "windWaves": [
+        "Неблагоприятное направление, высота больше 0.5 м — могут заметно ухудшить качество волн.",
+        "Неблагоприятное направление, высота 0.2–0.5 м — могут ухудшить качество волн.",
+        "Скорее всего, не повлияют на условия: направление не мешает споту или высота меньше 0.2 м."
+      ],
+      "swell": [
+        "Неподходящее направление, высота меньше 0.2 м или больше 2 м.",
+        "Подходящее направление, высота от 0.2 до 0.3 м или от 1.7 до 2 м. При высоте от 0.2 до 2 м жёлтый также означает период меньше 8 с.",
+        "Подходящее направление, высота от 0.3 до 1.7 м, период от 8 с."
+      ],
+      "grey": "Не хватает данных для оценки."
+    },
+    "en": {
+      "title": "What the table colours mean",
+      "ranges": "Offshore winds: {wind}. Favourable swell: {swell}. Directions show where the wind or swell comes from.",
+      "wind": [
+        "Offshore winds over 9 m/s, or other winds over 5 m/s.",
+        "Offshore winds of 5–9 m/s, or other winds of 3–5 m/s.",
+        "Offshore winds up to 5 m/s, or other winds up to 3 m/s."
+      ],
+      "windWaves": [
+        "An unfavourable direction with waves over 0.5 m, likely to make the surf choppy.",
+        "An unfavourable direction with waves of 0.2–0.5 m, which may affect the surf quality.",
+        "Little effect on the surf is expected, either because of the direction or because the waves are under 0.2 m."
+      ],
+      "swell": [
+        "An unfavourable direction, or swell under 0.2 m or over 2 m.",
+        "A favourable direction, but swell is small (0.2–0.3 m) or large (1.7–2 m). Swell of 0.2–2 m is also yellow if the period is under 8 seconds.",
+        "A favourable direction, swell of 0.3–1.7 m and a period of 8 seconds or more."
+      ],
+      "grey": "Not enough data to assess the conditions."
+    },
+    "ja": {
+      "title": "表の丸印の見方",
+      "ranges": "オフショアの風向：{wind}。このポイントに合ううねりの向き：{swell}。いずれも風や波が来る方向です。",
+      "wind": [
+        "オフショアは風速9 m/s超、それ以外の風は5 m/s超。",
+        "オフショアは風速5〜9 m/s、それ以外の風は3〜5 m/s。",
+        "オフショアは風速5 m/s以下、それ以外の風は3 m/s以下。"
+      ],
+      "windWaves": [
+        "風波の向きが悪く、波高0.5 m超。波の面が大きく乱れる可能性があります。",
+        "風波の向きが悪く、波高0.2〜0.5 m。波の面が乱れる可能性があります。",
+        "波への影響が小さい向き、または波高0.2 m未満。"
+      ],
+      "swell": [
+        "このポイントに合わない向き、または波高0.2 m未満・2 m超。",
+        "向きは合っていても、波高が0.2〜0.3 mか1.7〜2 mの場合。波高0.2〜2 mでも、周期8秒未満なら黄色です。",
+        "このポイントに合う向きで、波高0.3〜1.7 m、周期8秒以上。"
+      ],
+      "grey": "判定に必要なデータが不足しています。"
+    }
+  }[lang];
+  const diagramCopy = {
+    ru: {legend: 'Как читать диаграмму', layers: 'Внутри — свелл, снаружи — ветровая волна. Треугольники указывают, откуда идут волны: сплошной — свелл, контурный — ветровая волна.', period: 'Период: чем он больше, тем шире и реже линии.', height: 'Цвет — высота волн, м', wind: 'Стрелка показывает движение воздуха; число — скорость ветра, м/с.', north: 'С', east: 'В', south: 'Ю', west: 'З', aria: 'Направления и параметры волн и ветра'},
+    en: {legend: 'Reading the diagram', layers: 'Inner disc: swell. Outer ring: wind waves. Triangles mark where waves come from: solid for swell, outlined for wind waves.', period: 'Longer periods have wider, more widely spaced lines.', height: 'Colour: wave height, m', wind: 'Arrow shows air movement; number is wind speed in m/s.', north: 'N', east: 'E', south: 'S', west: 'W', aria: 'Wave and wind directions and conditions'},
+    ja: {legend: '図の見方', layers: '内側はうねり、外側は風波。三角は波が来る方向を示します。塗りつぶしはうねり、輪郭は風波です。', period: '周期が長いほど線が太く、間隔が広くなります。', height: '色：波高（m）', wind: '矢印は風が進む方向、数字は風速（m/s）です。', north: '北', east: '東', south: '南', west: '西', aria: '波と風の方向・予報'}
+  }[lang];
+  const heights = [0, 0.2, 0.5, 0.8, 1.1, 1.5, 2];
+  const colours = ['#56bfc6', '#369fae', '#3780b2', '#4c4eb0', '#8252ad', '#b952b0', '#bd3f28'];
+  const waveColour = height => colours[heights.reduce((i, h, j) => (j === heights.length - 1 ? height > h : height >= h) ? j : i, 0)];
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svgElement = (parent, tag, attrs = {}, text = '') => {
+    const el = document.createElementNS(svgNS, tag);
+    for (const [key, val] of Object.entries(attrs)) el.setAttribute(key, val);
+    el.textContent = text;
+    parent.append(el);
+    return el;
+  };
+  function drawDiagram(parent, id, wind, waves) {
+    const svg = svgElement(parent, 'svg', {viewBox: '0 0 360 360', class: 'forecast-diagram', role: 'img', 'aria-labelledby': `${id}-title`});
+    svgElement(svg, 'title', {id: `${id}-title`}, diagramCopy.aria);
+    const defs = svgElement(svg, 'defs');
+    const inner = svgElement(defs, 'clipPath', {id: `${id}-swell`});
+    svgElement(inner, 'circle', {cx: 180, cy: 180, r: 56});
+    const outer = svgElement(defs, 'clipPath', {id: `${id}-wind-wave`});
+    svgElement(outer, 'path', {d: 'M180 87a93 93 0 1 0 0 186a93 93 0 1 0 0 -186M180 114a66 66 0 1 1 0 132a66 66 0 1 1 0 -132', 'clip-rule': 'evenodd'});
+    svgElement(svg, 'circle', {cx: 180, cy: 180, r: 93, fill: '#eef2f2'});
+    svgElement(svg, 'circle', {cx: 180, cy: 180, r: 66, fill: '#fff'});
+    svgElement(svg, 'circle', {cx: 180, cy: 180, r: 56, fill: '#eef2f2'});
+    waves.forEach((wave, i) => {
+      const {d, h, p} = wave;
+      // Keep unknown data neutral; never turn missing values into calm conditions.
+      if (d == null || h == null || p == null || h <= 0 || p <= 0) return;
+      const colour = waveColour(h);
+      const clipped = svgElement(svg, 'g', {'clip-path': `url(#${id}-${i === 0 ? 'wind-wave' : 'swell'})`});
+      const crests = svgElement(clipped, 'g', {transform: `rotate(${d} 180 180)`, fill: 'none', stroke: colour, 'stroke-width': 1.5 + Math.min(p, 22) * 0.65});
+      const spacing = 5 + Math.min(p, 22) * 1.35;
+      for (let y = -80; y < 420; y += spacing) {
+        svgElement(crests, 'path', {d: `M 45 ${y} Q 180 ${y + 45} 315 ${y}`});
+      }
+      const marker = svgElement(svg, 'g', {transform: `rotate(${d} 180 180)`});
+      // Source bearing clockwise from north. Both triangles point toward the centre.
+      const tip = i === 0 ? 76 : 62;
+      svgElement(marker, 'path', {d: `M180 ${tip}l-7 -14h14z`, fill: i === 0 ? '#fff' : colour, stroke: colour, 'stroke-width': 2, 'stroke-linejoin': 'round'});
+    });
+    for (let angle = 0; angle < 360; angle += 22.5) {
+      svgElement(svg, 'path', {d: `M180 80v${angle % 90 === 0 ? -8 : -4}`, transform: `rotate(${angle} 180 180)`, stroke: '#7a8583', 'stroke-width': angle % 90 === 0 ? 2 : 1});
+    }
+    [[diagramCopy.north,180,37],[diagramCopy.east,323,184],[diagramCopy.south,180,331],[diagramCopy.west,37,184]].forEach(([label,x,y]) => svgElement(svg, 'text', {x,y,'text-anchor':'middle',class:'forecast-compass'}, label));
+    if (wind.d != null && wind.s != null && wind.s > 0) {
+      const arrow = svgElement(svg, 'g', {transform: `rotate(${wind.d} 180 180)`, stroke: '#243c39', fill: '#243c39', 'stroke-width': 2.5, 'stroke-linecap': 'round'});
+      svgElement(arrow, 'path', {d: 'M180 35v28M180 35l-9 -6M180 42l-9 -6', fill:'none'});
+      svgElement(arrow, 'path', {d: 'M180 68l-5 -10h10z', stroke:'none'});
+      const radians = wind.d * Math.PI / 180;
+      svgElement(svg, 'text', {x:180 + 163 * Math.sin(radians), y:184 - 163 * Math.cos(radians), 'text-anchor':'middle', class:'forecast-wind-speed'}, number(wind.s));
+    }
+  }
+  function drawLegend(parent) {
+    const heightLegend = add(parent, 'div', '', 'forecast-height-legend');
+    add(heightLegend, 'p', diagramCopy.height);
+    const scale = add(heightLegend, 'div', '', 'forecast-colour-scale');
+    colours.forEach((colour, i) => {
+      const swatch = add(scale, 'span', i === heights.length - 1 ? `>${number(heights[i])}` : `${number(heights[i])}–${number(heights[i+1])}`);
+      swatch.style.borderTop = `8px solid ${colour}`;
+    });
+    const legend = add(parent, 'details', '', 'forecast-legend');
+    add(legend, 'summary', diagramCopy.legend);
+    add(legend, 'p', diagramCopy.layers);
+    add(legend, 'p', diagramCopy.period);
+    add(legend, 'p', diagramCopy.wind);
+    add(legend, 'h3', statusLegend.title);
+    add(legend, 'p', statusLegend.ranges.replace('{wind}', root.dataset.cleanWind || '—').replace('{swell}', root.dataset.swellRange || '—'));
+    for (const key of ['wind', 'windWaves', 'swell']) {
+      add(legend, 'h4', copy[key]);
+      const list = add(legend, 'ul', '', 'forecast-status-key');
+      ['red', 'yellow', 'green'].forEach((colour, index) => {
+        const item = add(list, 'li', '');
+        const dot = add(item, 'span', '', `forecast-dot forecast-dot--${colour}`);
+        dot.setAttribute('aria-hidden', 'true');
+        add(item, 'strong', `${statusLabels[colour]}: `);
+        add(item, 'span', statusLegend[key][index]);
+      });
+    }
+    const missing = add(legend, 'p', '');
+    const grey = add(missing, 'span', '', 'forecast-dot forecast-dot--grey');
+    grey.setAttribute('aria-hidden', 'true');
+    add(missing, 'strong', `${statusLabels.grey}: `);
+    add(missing, 'span', statusLegend.grey);
+  }
+  const render = ([w, m]) => {
+    const wind = w.status === 'fulfilled' ? w.value : null;
+    const sea = m.status === 'fulfilled' ? m.value : null;
+    content.replaceChildren();
+    add(content, 'p', copy.intro, 'forecast-intro');
+    if (!wind) add(content, 'p', copy.errorWind, 'forecast-status');
+    if (!sea) add(content, 'p', copy.errorSea, 'forecast-status');
+    const grid = add(content, 'div', '', 'forecast-grid');
+    // Hourly forecasts are rounded to the nearest hour; show the exact valid time.
+    const base = Math.round(Date.now() / 3600000) * 3600;
+    const format = new Intl.DateTimeFormat(locale, {timeZone: 'Asia/Tokyo', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
+    for (const offset of [3, 6, 9]) {
+      const timestamp = base + offset * 3600;
+      const card = add(grid, 'div', '', 'forecast-card');
+      add(card, 'h3', `+${offset} ч · ${format.format(new Date(timestamp * 1000))}`.replace(' ч', lang === 'ru' ? ' ч' : lang === 'ja' ? '時間' : ' h'));
+      const windData = {s: value(wind, 'wind_speed_10m', timestamp), d: value(wind, 'wind_direction_10m', timestamp)};
+      const waveData = ['wind_wave', 'swell_wave'].map(prefix => ({d:value(sea, `${prefix}_direction`, timestamp), h:value(sea, `${prefix}_height`, timestamp), p:value(sea, `${prefix}_period`, timestamp)}));
+      drawDiagram(card, `forecast-${offset}`, windData, waveData);
+      const table = add(card, 'table', '', 'forecast-values');
+      const body = add(table, 'tbody', '');
+      const row = (label, text, status, abbreviation = null) => {
+        const tr = add(body, 'tr', '');
+        const th = add(tr, 'th', '');
+        const dot = add(th, 'span', '', `forecast-dot forecast-dot--${status}`);
+        dot.setAttribute('role', 'img');
+        dot.setAttribute('aria-label', statusLabels[status]);
+        dot.title = statusLabels[status];
+        const name = add(th, abbreviation ? 'abbr' : 'span', abbreviation ? abbreviation.short : label);
+        if (abbreviation) name.setAttribute('title', abbreviation.full);
+        th.scope = 'row';
+        add(tr, 'td', text);
+      };
+      const ws = value(wind, 'wind_speed_10m', timestamp), wd = value(wind, 'wind_direction_10m', timestamp);
+      row(copy.wind, ws == null && wd == null ? copy.empty : `${direction(wd)} · ${number(ws)} m/s`, windStatus(wd, ws, cleanWindRange));
+      for (const [label, prefix] of [[copy.windWaves, 'wind_wave'], [copy.swell, 'swell_wave']]) {
+        const d = value(sea, `${prefix}_direction`, timestamp), h = value(sea, `${prefix}_height`, timestamp), p = value(sea, `${prefix}_period`, timestamp);
+        const abbreviation = prefix === 'wind_wave' ? {ru: {short: 'В.волны', full: 'Ветровые волны'}, en: {short: 'W.waves', full: 'Wind waves'}}[lang] : null;
+        row(label, d == null && h == null && p == null ? copy.empty : `${direction(d)} · ${number(h, 2)} m · ${number(p)} s`, !valid(p) ? 'grey' : prefix === 'wind_wave' ? windWaveStatus(d, h, swellRange) : swellStatus(d, h, p, swellRange), abbreviation);
+      }
+    }
+    drawLegend(content);
+    add(content, 'p', copy.note, 'forecast-note');
+    if (sea && Number.isFinite(sea.latitude) && Number.isFinite(sea.longitude)) add(content, 'p', `${copy.coords}: ${sea.latitude.toFixed(3)}, ${sea.longitude.toFixed(3)}`, 'forecast-note');
+    const p = add(content, 'p', '', 'forecast-source');
+    const a = add(p, 'a', copy.source); a.href = 'https://open-meteo.com/';
+  };
+  Promise.allSettled([get(weather), get(marine)]).then(render);
+})();
