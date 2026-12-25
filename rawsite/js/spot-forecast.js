@@ -46,10 +46,12 @@
     return [parts[0] * 22.5, parts[parts.length - 1] * 22.5];
   };
   const inRange = (d, range) => bearing(d - range[0]) <= bearing(range[1] - range[0]);
+  // Match the 16-point compass label displayed in the table, including edge sectors.
+  const inCompassRange = (d, range) => inRange(Math.round(bearing(d) / 22.5) * 22.5, range);
   const valid = (...values) => values.every(v => typeof v === 'number' && Number.isFinite(v) && v >= 0);
   const windStatus = (d, speed, range) => {
     if (!range || !valid(d, speed)) return 'grey';
-    const offshore = inRange(d, range);
+    const offshore = inCompassRange(d, range);
     if (speed > (offshore ? 9 : 5)) return 'red';
     if (speed > (offshore ? 5 : 3)) return 'yellow';
     return 'green';
@@ -65,7 +67,7 @@
   };
   const swellStatus = (d, height, period, range) => {
     if (!range || !valid(d, height, period)) return 'grey';
-    if (!inRange(d, range) || height < 0.2 || height > 2) return 'red';
+    if (!inCompassRange(d, range) || height < 0.2 || height > 2) return 'red';
     if (height < 0.3 || height >= 1.7 || period < 8) return 'yellow';
     return 'green';
   };

@@ -31,6 +31,13 @@ surfing-bluesky-comments .bluesky-comment-list {
   margin-bottom: 1.5rem;
   container-type: inline-size;
 }
+/* Empty discussions need neither the status divider nor the list divider. */
+surfing-bluesky-comments .bluesky-comment-status:has(+ .bluesky-comment-list:empty) {
+  border-bottom: 0;
+}
+surfing-bluesky-comments .bluesky-comment-list:empty {
+  display: none;
+}
 surfing-bluesky-comments .bluesky-comment-text {
   font-size: calc(1em + 3pt);
   white-space: pre-wrap;
