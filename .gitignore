@@ -1,7 +1,9 @@
-.*
 _*.*
-surfing
+*
+site
 !**/_include
+!rawsite
+!rawsite/**
 !rawsite/.bluesky/
 !rawsite/.bluesky/**
 !.github/
@@ -11,3 +13,4 @@ surfing
 panehe.py
 rawsite/img/favicon-variants/
 node_modules/
+.*
