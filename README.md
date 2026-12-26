@@ -127,6 +127,25 @@ MFWAM swell and combined-wave peak periods remain separate from the combined-wav
 peak period queried from ECMWF WAM; missing values are never substituted across models.
 These extra rows are for comparison and do not alter the diagram or condition ratings.
 
+Tide backgrounds and the extra table row use JMA astronomical tide predictions,
+not the Open-Meteo global-MSL sea-level variable. The nearest reference station
+among Choshi fishing port, Katsuura and Mera is named below the diagrams. Values
+are metres above that station's local tide-table datum, preserving comparability
+with Japanese tide tables; they are predictions, not observed water levels.
+`js/spot-tides.js` loads same-origin annual JMA tables from `tides/`, so it requires
+no proxy or private API key. The checked-in tables cover 2022–2027. Run
+`python3 tools/update_tides.py` annually to fetch the current and next year, then
+rebuild/publish. Missing years or gaps display a dash without a fabricated curve.
+
+Tide windows meet at the midpoints between forecast times (currently ±1.5 hours);
+the outer edges use half of the adjacent interval. Historical single cards use
+±1.5 hours. All cards share one vertical scale. Published hourly and exact high/
+low-water values are joined with monotone cubic interpolation. Labels show the
+previous and next high/low-water events, including events beyond the narrow
+window; the next/previous day's date is shown when needed. Tide levels have no
+surf-quality status dot and do not affect wind/wave ratings. Verify this logic
+with `node tests/spot-tides.cjs` (uses local JMA data, no external requests).
+
 ## Sources and scope
 
 Spot profiles are compiled from published surf guides and local mapping. They are intended as an orientation tool, not a forecast or a guarantee of conditions. The illustrated overview map is based on Natural Earth data (public domain); interactive area maps use OpenStreetMap tiles under their applicable terms.

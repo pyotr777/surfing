@@ -9,15 +9,15 @@
 .forecast-source { margin-bottom: 0; }
 @media (max-width: 700px) { .forecast-grid { grid-template-columns: 1fr; } }
 .forecast-diagram { display: block; width: 100%; max-width: 360px; margin: 0 auto; overflow: visible; }
-.forecast-compass { font: 11px system-ui, sans-serif; fill: #6a7774; }
-.forecast-wind-speed { font: 600 13px system-ui, sans-serif; fill: #243c39; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+.forecast-compass { font: 12px system-ui, sans-serif; fill: #6a7774; }
+.forecast-wind-speed { font: 700 14px system-ui, sans-serif; fill: #243c39; }
 .forecast-card h3 { text-align: center; }
 .forecast-legend { font-size: .9rem; margin: 1.5rem 0; }
 .forecast-legend summary { cursor: pointer; font-weight: 600; }
 .forecast-legend p { margin: .65rem 0; }
 .forecast-colour-scale { display: flex; max-width: 620px; gap: 3px; }
 .forecast-colour-scale span { flex: 1; min-width: 0; text-align: center; font: .75rem system-ui, sans-serif; padding-top: .3rem; }
-.forecast-values { margin: 0; font-size: .85rem; line-height: 1.5; border-top: 1px solid #e3e9e6; }
+.forecast-values { margin: 1rem 0 0; font-size: .85rem; line-height: 1.5; border-top: 1px solid #e3e9e6; }
 .forecast-values th, .forecast-values td { padding: .5rem 0; vertical-align: top; border-bottom: 1px solid #e3e9e6; }
 .forecast-values th { font-weight: 600; text-align: left; padding-right: .6rem; }
 .forecast-values td { text-align: right; font-variant-numeric: tabular-nums; }
@@ -46,3 +46,5 @@
 .history-archive-note { font-size: .9rem; }
 .history-page [hidden] { display: none; }
 @media (max-width: 600px) { .history-controls label, .history-controls button { width: 100%; } }
+
+.forecast-tide-label { font: 600 14px system-ui, sans-serif; font-variant-numeric: tabular-nums; fill: #243c39; }

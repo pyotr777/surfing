@@ -6,6 +6,10 @@
   const load = () => {
     const request = ++requestNumber;
     const history = root.dataset.mode === 'history';
+    const offsets = history ? [0] : [3, 6, 9];
+    const forecastBase = Math.round(Date.now() / 3600000) * 3600;
+    const timestamps = offsets.map(offset => history ? Number(root.dataset.timestamp) : forecastBase + offset * 3600);
+    const tideAPI = window.SpotTides;
     const content = root.querySelector('.forecast-content');
     const lang = root.dataset.lang;
     const copy = {
@@ -36,6 +40,11 @@
       ru: {secondary: 'Вторичный свелл', swellPeak: 'Пиковый период свелла · MFWAM', wavePeak: 'Пиковый период волн · MFWAM', otherPeak: 'Пиковый период волн · ECMWF', note: 'Вторичный свелл: направление, высота и период. Пик свелла относится к свеллу, пик волн — ко всему волнению. Прочерк означает отсутствие данных.'},
       en: {secondary: 'Secondary swell', swellPeak: 'Swell peak period · MFWAM', wavePeak: 'Wave peak period · MFWAM', otherPeak: 'Wave peak period · ECMWF', note: 'Secondary swell: direction, height and period. Swell peak refers to swell; wave peak covers the combined sea state. A dash means no data is available.'},
       ja: {secondary: '第2うねり', swellPeak: 'うねりのピーク周期 · MFWAM', wavePeak: '全波のピーク周期 · MFWAM', otherPeak: '全波のピーク周期 · ECMWF', note: '第2うねりは波向・波高・周期を表示します。うねりのピーク周期と、風波を含む全波のピーク周期は異なります。「—」はデータなしを示します。'}
+    }[lang];
+    const tideCopy = {
+      ru: {level: 'Уровень воды', high: 'Полная вода', low: 'Малая вода', source: 'Приливы: JMA', station: 'Опорный пункт', datum: 'Кривая построена по таблицам JMA. Высота от нуля таблиц приливов. Это расчёт прилива, а не измеренный уровень у пляжа.', legend: 'Фон показывает ход прилива слева направо. Центр — время прогноза, уровень в этот час указан в таблице. Окна соседних прогнозов стыкуются, масштаб высоты общий. Слева подписан прошедший экстремум, справа — следующий, даже если он за пределами окна. ↑ — вода прибывает, ↓ — убывает, ↔ — почти не меняется.', missing: 'Нет данных о приливах для выбранного времени.'},
+      en: {level: 'Tide level', high: 'High tide', low: 'Low tide', source: 'Tides: JMA', station: 'Reference station', datum: 'Curve interpolated from JMA tide tables. Heights above the local tide-table datum. These are astronomical predictions, not observed beach water levels.', legend: 'The background traces the tide from left to right, with the forecast time at the centre and its level in the table. Adjacent forecast windows meet and share one height scale. The previous turning point is labelled on the left and the next on the right, even outside the visible window. ↑ rising, ↓ falling, ↔ nearly steady.', missing: 'Tide data is unavailable for the selected time.'},
+      ja: {level: '潮位', high: '満潮', low: '干潮', source: '潮汐：気象庁', station: '参照地点', datum: '気象庁の潮位表を補間して作図しています。高さは各地点の潮位表基準面からの値です。天文潮位の予測であり、海岸の実測値ではありません。', legend: '背景の曲線は左から右への潮位の変化を表します。中央が予報時刻で、その時の潮位は表に表示します。隣り合う図の時間範囲はつながり、高さの縮尺は共通です。直前の満潮・干潮は左、次の満潮・干潮は右に、表示範囲外でも時刻と潮位を示します。↑上げ潮、↓下げ潮、↔ほぼ変化なし。', missing: '選択した時刻の潮汐データがありません。'}
     }[lang];
     const get = async url => {
       const response = await fetch(url, {signal: AbortSignal.timeout(20000)});
@@ -162,9 +171,9 @@
       }
     }[lang];
     const diagramCopy = {
-      ru: {legend: 'Как читать диаграмму', layers: 'Внутри — свелл, снаружи — ветровая волна. Треугольники указывают, откуда идут волны: сплошной — свелл, контурный — ветровая волна.', period: 'Период: чем он больше, тем шире и реже линии.', height: 'Цвет — высота волн, м', wind: 'Стрелка показывает движение воздуха; число — скорость ветра, м/с.', north: 'С', east: 'В', south: 'Ю', west: 'З', aria: 'Направления и параметры волн и ветра'},
-      en: {legend: 'Reading the diagram', layers: 'Inner disc: swell. Outer ring: wind waves. Triangles mark where waves come from: solid for swell, outlined for wind waves.', period: 'Longer periods have wider, more widely spaced lines.', height: 'Colour: wave height, m', wind: 'Arrow shows air movement; number is wind speed in m/s.', north: 'N', east: 'E', south: 'S', west: 'W', aria: 'Wave and wind directions and conditions'},
-      ja: {legend: '図の見方', layers: '内側はうねり、外側は風波。三角は波が来る方向を示します。塗りつぶしはうねり、輪郭は風波です。', period: '周期が長いほど線が太く、間隔が広くなります。', height: '色：波高（m）', wind: '矢印は風が進む方向、数字は風速（m/s）です。', north: '北', east: '東', south: '南', west: '西', aria: '波と風の方向・予報'}
+      ru: {legend: 'Как читать диаграмму', layers: 'Внутри — свелл, снаружи — ветровая волна. Треугольники указывают, откуда идут волны: сплошной — свелл, контурный — ветровая волна.', period: 'Период: чем он больше, тем шире и реже линии.', height: 'Цвет — высота волн, м', wind: 'Стрелка показывает движение воздуха; число — скорость ветра, м/с.', north: 'С', east: 'В', south: 'Ю', west: 'З', aria: 'Волны, ветер и прилив'},
+      en: {legend: 'Reading the diagram', layers: 'Inner disc: swell. Outer ring: wind waves. Triangles mark where waves come from: solid for swell, outlined for wind waves.', period: 'Longer periods have wider, more widely spaced lines.', height: 'Colour: wave height, m', wind: 'Arrow shows air movement; number is wind speed in m/s.', north: 'N', east: 'E', south: 'S', west: 'W', aria: 'Wave, wind and tide conditions'},
+      ja: {legend: '図の見方', layers: '内側はうねり、外側は風波。三角は波が来る方向を示します。塗りつぶしはうねり、輪郭は風波です。', period: '周期が長いほど線が太く、間隔が広くなります。', height: '色：波高（m）', wind: '矢印は風が進む方向、数字は風速（m/s）です。', north: '北', east: '東', south: '南', west: '西', aria: '波・風・潮位の予報'}
     }[lang];
     const heights = [0, 0.2, 0.5, 0.8, 1.1, 1.5, 2];
     const colours = ['#56bfc6', '#369fae', '#3780b2', '#4c4eb0', '#8252ad', '#b952b0', '#bd3f28'];
@@ -177,10 +186,40 @@
       parent.append(el);
       return el;
     };
-    function drawDiagram(parent, id, wind, waves) {
+    function drawDiagram(parent, id, wind, waves, tide) {
       const svg = svgElement(parent, 'svg', {viewBox: '0 0 360 360', class: 'forecast-diagram', role: 'img', 'aria-labelledby': `${id}-title`});
       svgElement(svg, 'title', {id: `${id}-title`}, diagramCopy.aria);
       const defs = svgElement(svg, 'defs');
+      if (tide && tide.height != null && tide.samples.every(p => p.h != null)) {
+        const clip = svgElement(defs, 'clipPath', {id: `${id}-tide`});
+        svgElement(clip, 'rect', {width: 360, height: 360, rx: 14});
+        const background = svgElement(svg, 'g', {'clip-path': `url(#${id}-tide)`, class: 'forecast-tide', 'data-start': tide.left, 'data-end': tide.right, 'data-min': tide.min, 'data-max': tide.max});
+        svgElement(background, 'rect', {width: 360, height: 360, fill: '#f1f5f7'});
+        const y = h => 315 - (h - tide.min) / (tide.max - tide.min) * 270;
+        const curve = tide.samples.map((point, i) => `${i ? 'L' : 'M'}${point.x.toFixed(2)} ${y(point.h).toFixed(2)}`).join(' ');
+        svgElement(background, 'path', {d: `${curve} L360 360 L0 360 Z`, fill: '#c7d5dd'});
+        svgElement(background, 'path', {d: curve, fill: 'none', stroke: '#648494', 'stroke-width': 2});
+        svgElement(svg, 'circle', {cx: 180, cy: 180, r: 120, fill: '#fff'});
+        const clock = new Intl.DateTimeFormat(locale, {timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
+        const date = new Intl.DateTimeFormat(locale, {timeZone: 'Asia/Tokyo', day: 'numeric', month: 'short'});
+        const japanDay = t => new Date((t + 9 * 3600) * 1000).toISOString().slice(0, 10);
+        for (const point of tide.extrema) {
+          const past = point.t <= tide.time, high = point.kind === 'high';
+          const x = past ? 26 : 350, lineHeight = 17;
+          const lines = [clock.format(new Date(point.t * 1000)), `${number(point.h, 2)} m`];
+          if (japanDay(point.t) !== japanDay(tide.time)) lines.unshift(date.format(new Date(point.t * 1000)));
+          const y = high ? 19 : 350 - (lines.length - 1) * lineHeight;
+          const label = svgElement(svg, 'text', {x, y, 'text-anchor': past ? 'start' : 'end', class: 'forecast-tide-label'});
+          svgElement(label, 'title', {}, high ? tideCopy.high : tideCopy.low);
+          const spans = lines.map((line, i) => svgElement(label, 'tspan', {x, dy: i ? lineHeight : 0}, line));
+          // Match the digits' cap height and baseline; measure the time so the
+          // right-aligned icon keeps the same gap across fonts and languages.
+          const timeWidth = spans[lines.length - 2].getComputedTextLength?.() || 43;
+          const iconX = past ? 10 : x - timeWidth - 16;
+          const iconY = y + (lines.length - 2) * lineHeight - 9.5;
+          svgElement(svg, 'path', {d: high ? 'M0 0H11M.75 8.5L5.5 3.75L10.25 8.5' : 'M.75 0L5.5 4.75L10.25 0M0 8.5H11', transform: `translate(${iconX} ${iconY})`, fill: 'none', stroke: '#243c39', 'stroke-width': 1.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true'});
+        }
+      }
       const inner = svgElement(defs, 'clipPath', {id: `${id}-swell`});
       svgElement(inner, 'circle', {cx: 180, cy: 180, r: 56});
       const outer = svgElement(defs, 'clipPath', {id: `${id}-wind-wave`});
@@ -209,9 +248,10 @@
       }
       [[diagramCopy.north,180,37],[diagramCopy.east,323,184],[diagramCopy.south,180,331],[diagramCopy.west,37,184]].forEach(([label,x,y]) => svgElement(svg, 'text', {x,y,'text-anchor':'middle',class:'forecast-compass'}, label));
       if (wind.d != null && wind.s != null && wind.s > 0) {
+        // Append after both wave markers so wind stays on top when bearings coincide.
         const arrow = svgElement(svg, 'g', {transform: `rotate(${wind.d} 180 180)`, stroke: '#243c39', fill: '#243c39', 'stroke-width': 2.5, 'stroke-linecap': 'round'});
-        svgElement(arrow, 'path', {d: 'M180 35v28M180 35l-9 -6M180 42l-9 -6', fill:'none'});
-        svgElement(arrow, 'path', {d: 'M180 68l-5 -10h10z', stroke:'none'});
+        svgElement(arrow, 'path', {d: 'M180 50v40M180 50l-9 -6M180 57l-9 -6', fill:'none'});
+        svgElement(arrow, 'path', {d: 'M180 95l-5 -10h10z', stroke:'none'});
         const radians = wind.d * Math.PI / 180;
         svgElement(svg, 'text', {x:180 + 163 * Math.sin(radians), y:184 - 163 * Math.cos(radians), 'text-anchor':'middle', class:'forecast-wind-speed'}, number(wind.s));
       }
@@ -229,6 +269,7 @@
       add(legend, 'p', diagramCopy.layers);
       add(legend, 'p', diagramCopy.period);
       add(legend, 'p', diagramCopy.wind);
+      add(legend, 'p', tideCopy.legend);
       add(legend, 'h3', statusLegend.title);
       add(legend, 'p', statusLegend.ranges.replace('{wind}', root.dataset.cleanWind || '—').replace('{swell}', root.dataset.swellRange || '—'));
       for (const key of ['wind', 'windWaves', 'swell']) {
@@ -248,27 +289,29 @@
       add(missing, 'strong', `${statusLabels.grey}: `);
       add(missing, 'span', statusLegend.grey);
     }
-    const render = ([w, m, peakResult]) => {
+    const render = ([w, m, peakResult, tideResult]) => {
       if (request !== requestNumber) return;
       const wind = w.status === 'fulfilled' ? w.value : null;
       const sea = m.status === 'fulfilled' ? m.value : null;
       const peakData = peakResult?.status === 'fulfilled' ? peakResult.value : null;
+      const tides = tideResult?.status === 'fulfilled' ? tideResult.value : null;
+      const tideFrames = tides ? tideAPI.frames(tides, timestamps) : [];
+      const hasTides = tideFrames.some(frame => frame.height != null);
       content.replaceChildren();
       add(content, 'p', history ? root.dataset.historyIntro : copy.intro, 'forecast-intro');
       if (!wind) add(content, 'p', copy.errorWind, 'forecast-status');
       if (!sea) add(content, 'p', copy.errorSea, 'forecast-status');
       const grid = add(content, 'div', '', history ? 'forecast-grid forecast-grid--history' : 'forecast-grid');
       // Hourly forecasts are rounded to the nearest hour; show the exact valid time.
-      const base = Math.round(Date.now() / 3600000) * 3600;
       const format = new Intl.DateTimeFormat(locale, {timeZone: 'Asia/Tokyo', ...(history ? {year: 'numeric'} : {}), day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'});
-      for (const offset of (history ? [0] : [3, 6, 9])) {
-        const timestamp = history ? Number(root.dataset.timestamp) : base + offset * 3600;
+      for (const [index, timestamp] of timestamps.entries()) {
+        const offset = offsets[index];
         const card = add(grid, 'div', '', 'forecast-card');
         const timeLabel = format.format(new Date(timestamp * 1000));
         add(card, 'h3', history ? timeLabel : `+${offset} ч · ${timeLabel}`.replace(' ч', lang === 'ru' ? ' ч' : lang === 'ja' ? '時間' : ' h'));
         const windData = {s: value(wind, 'wind_speed_10m', timestamp), d: value(wind, 'wind_direction_10m', timestamp)};
         const waveData = ['wind_wave', 'swell_wave'].map(prefix => ({d:value(sea, `${prefix}_direction`, timestamp), h:value(sea, `${prefix}_height`, timestamp), p:value(sea, `${prefix}_period`, timestamp)}));
-        drawDiagram(card, `forecast-${offset}`, windData, waveData);
+        drawDiagram(card, `forecast-${offset}`, windData, waveData, tideFrames[index]);
         const table = add(card, 'table', '', 'forecast-values');
         const body = add(table, 'tbody', '');
         const row = (label, text, status, abbreviation = null) => {
@@ -302,17 +345,25 @@
           row(historyLabels.wavePeak, periodText(value(sea, 'wave_peak_period', timestamp)));
           row(historyLabels.otherPeak, periodText(value(peakData, 'wave_peak_period', timestamp)));
         }
+        const tide = tideFrames[index];
+        row(tideCopy.level, tide?.height == null ? '—' : `${tide.trend ? tide.trend + ' ' : ''}${number(tide.height, 2)} m`);
       }
       if (history) add(content, 'p', historyLabels.note, 'forecast-note');
+      if (!hasTides) add(content, 'p', tideCopy.missing, 'forecast-note');
       drawLegend(content);
       add(content, 'p', copy.note, 'forecast-note');
       if (sea && Number.isFinite(sea.latitude) && Number.isFinite(sea.longitude)) add(content, 'p', `${copy.coords}: ${sea.latitude.toFixed(3)}, ${sea.longitude.toFixed(3)}`, 'forecast-note');
       const p = add(content, 'p', '', 'forecast-source');
       const a = add(p, 'a', copy.source); a.href = 'https://open-meteo.com/';
+      if (hasTides) {
+        const note = add(content, 'p', '', 'forecast-note');
+        const source = add(note, 'a', tideCopy.source);
+        source.href = `https://www.data.jma.go.jp/kaiyou/db/tide/suisan/suisan.php?stn=${tides.station.id}`;
+        add(note, 'span', lang === 'ja' ? ` · ${tideCopy.station}：${tides.station[lang]}。${tideCopy.datum}` : ` · ${tideCopy.station}: ${tides.station[lang]}. ${tideCopy.datum}`);
+      }
     };
     content.textContent = history ? root.dataset.loading : content.textContent;
-    const requests = [get(weather), get(marine)];
-    if (history) requests.push(get(peak));
+    const requests = [get(weather), get(marine), history ? get(peak) : Promise.resolve(null), tideAPI ? tideAPI.load(Number(lat), Number(lon), timestamps) : Promise.resolve(null)];
     Promise.allSettled(requests).then(render);
   };
   root.addEventListener('forecast:load', load);

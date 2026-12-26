@@ -14,3 +14,8 @@ panehe.py
 rawsite/img/favicon-variants/
 node_modules/
 .*
+
+!tools/
+!tools/update_tides.py
+!tests/
+!tests/spot-tides.cjs
