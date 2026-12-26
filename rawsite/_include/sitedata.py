@@ -643,9 +643,9 @@ AREAS_META = {
         "ja": "匝瑳"
     },
     "sakuta": {
-        "en": "Sakuta",
-        "ru": "Сакута",
-        "ja": "作田"
+        "en": "Sambu",
+        "ru": "Самбу",
+        "ja": "山武"
     },
     "ichinomiya": {
         "en": "Ichinomiya",
@@ -656,6 +656,11 @@ AREAS_META = {
         "en": "Katsuura",
         "ru": "Кацуура",
         "ja": "勝浦"
+    },
+    "kamogawa": {
+        "en": "Kamogawa",
+        "ru": "Камогава",
+        "ja": "鴨川"
     },
     "fujisawa": {
         "en": "Fujisawa",
@@ -799,11 +804,11 @@ AREA_COAST_COPY = {
     "sakuta":
         {
             "en":
-                "Sakuta is a wide, shallow section of Kujukuri with a sandy bottom and several peaks spread across the beach. Its gradual profile keeps many days approachable, while the bars and tide decide where the cleanest walls appear. North-west wind is the usual cleaner; north-east through south-east swell has an open path into the coast. The wide shore gives surfers a choice of peaks, but it is still worth checking the channels before entering on a larger day.",
+                "Sambu is a wide, shallow section of Kujukuri with a sandy bottom and several peaks spread across the beach. Its gradual profile keeps many days approachable, while the bars and tide decide where the cleanest walls appear. North-west wind is the usual cleaner; north-east through south-east swell has an open path into the coast. The wide shore gives surfers a choice of peaks, but it is still worth checking the channels before entering on a larger day.",
             "ru":
-                "Сакута — широкий пологий участок Кудзюкури с песчаным дном и несколькими пиками, распределёнными по пляжу. Благодаря плавному профилю многие дни здесь дружелюбны, а банки и прилив определяют, где появятся самые чистые стенки. Обычно волну собирает северо-западный ветер; свелл с северо-востока до юго-востока свободно приходит к берегу. Простор даёт выбор пиков, но в более крупный день всё равно стоит сначала проверить каналы.",
+                "Самбу — широкий пологий участок Кудзюкури с песчаным дном и несколькими пиками, распределёнными по пляжу. Благодаря плавному профилю многие дни здесь дружелюбны, а банки и прилив определяют, где появятся самые чистые стенки. Обычно волну собирает северо-западный ветер; свелл с северо-востока до юго-востока свободно приходит к берегу. Простор даёт выбор пиков, но в более крупный день всё равно стоит сначала проверить каналы.",
             "ja":
-                "作田は、砂地で遠浅な九十九里の広い区間です。ビーチに複数のピークが広がり、緩やかな地形のおかげで入りやすい日が多い一方、きれいなフェイスが出る場所はバンクと潮位で変わります。北西風が整えやすく、北東〜南東のうねりが入りやすい海岸です。ピークを選べる広さはありますが、サイズのある日は先にカレントを確認しましょう。",
+                "山武は、砂地で遠浅な九十九里の広い区間です。ビーチに複数のピークが広がり、緩やかな地形のおかげで入りやすい日が多い一方、きれいなフェイスが出る場所はバンクと潮位で変わります。北西風が整えやすく、北東〜南東のうねりが入りやすい海岸です。ピークを選べる広さはありますが、サイズのある日は先にカレントを確認しましょう。",
         },
     "ichinomiya":
         {

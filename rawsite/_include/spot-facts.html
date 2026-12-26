@@ -13,11 +13,10 @@ ui = S.UI[lang]
 
 detail = SPOTS[params["spot"]]
 if detail.get("facts"):
-    rows = detail["facts"][lang]
+    rows = list(detail["facts"][lang])
 else:
     rows = []
     for key, label, vocabulary in (
-        ("region", ui["table_region"], S.REGIONS),
         ("break_type", ui["table_break"], S.BREAKS),
     ):
         if detail.get(key):
@@ -31,6 +30,13 @@ else:
     ):
         if detail.get(key) is not None:
             rows.append((label, str(detail[key]) + unit))
+
+# Use the same district as navigation, maps and the history selector.
+area = S.AREAS_META[detail["area"]][lang]
+region = S.REGIONS.get(detail.get("region"), {}).get(lang)
+separator = "・" if lang == "ja" else " · "
+area_label = {"en": "Area", "ru": "Район", "ja": "エリア"}[lang]
+rows.insert(0, (area_label, separator.join([region, area]) if region else area))
 
 print('<aside class="facts">')
 print(f'  <h2>{ui["facts_heading"]}</h2>')

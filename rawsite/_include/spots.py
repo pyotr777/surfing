@@ -1,8 +1,11 @@
 """Single source for individual surf spots, in area/map display order.
 
 Add one SPOTS entry and three small language page wrappers to publish a spot.
-The key is also its URL slug (spaces become hyphens). Every record needs area and
-title; a detailed page also needs coordinates, summary and description. Translated text uses en/ru/ja keys.
+The key is also its URL slug (spaces become hyphens). Public records need area and
+title; a detailed page also needs coordinates, summary and description. Translated
+text uses en/ru/ja keys. Records without a description are history-only spots:
+they need only title, coordinates, wind and swell; area is optional for grouping
+in the history selector. They need no page wrappers.
 Optional fields: facts (localized label/value pairs), swell/wind (clockwise
 compass ranges), comparison values, amenities (card icons), map (zoom/center
 and amenity coordinates), bluesky. Missing conditions are shown as unknown;
@@ -25,15 +28,14 @@ SPOTS = {
         },
         "description": {
             "en":
-                "Mansionsita is often softer than the breaks farther south in Asahi, so longer boards tend to be the natural choice. The sandbanks shift regularly, but when they line up, rides of up to 100 metres are possible. In the north-east corner, a pocket known as ‘Silver’ sits behind the first line of tetrapods and produces small, smooth, forgiving waves, so it often draws many beginners.  Its name is linked to the Japanese term used for older people. The spot can get crowded on weekends.",
+                "This spot lies on the Iioka coast in the Asahi area. Mansionsita is often softer than the breaks farther south in Asahi, so longer boards tend to be the natural choice. The sandbanks shift regularly, but when they line up, rides of up to 100 metres are possible. In the north-east corner, a pocket known as ‘Silver’ sits behind the first line of tetrapods and produces small, smooth, forgiving waves, so it often draws many beginners.  Its name is linked to the Japanese term used for older people. The spot can get crowded on weekends.",
             "ru":
-                "В Мансёнсите волны часто мягче, чем на спотах южнее в районе Асахи, поэтому здесь естественно выбирать более длинные доски. Рельеф дна регулярно меняется, но иногда при благоприятных условиях возможны длинные проезды протяжённостью до 100 м. Северо-восточный угол закрытый первой грядой тетраподов, называемый «Сильвер», даёт ровные, небольшие и мягкие волны, поэтому часто собирает много начинающих серферов. Название «Сильвер» происходит от японского прилагательного, обозначающего принадлежность к людям старшего возраста. В выходные спот бывает многолюден.",
+                "Спот расположен на побережье Ииока района Асахи. В Мансёнсите волны часто мягче, чем на спотах южнее в районе Асахи, поэтому здесь естественно выбирать более длинные доски. Рельеф дна регулярно меняется, но иногда при благоприятных условиях возможны длинные проезды протяжённостью до 100 м. Северо-восточный угол закрытый первой грядой тетраподов, называемый «Сильвер», даёт ровные, небольшие и мягкие волны, поэтому часто собирает много начинающих серферов. Название «Сильвер» происходит от японского прилагательного, обозначающего принадлежность к людям старшего возраста. В выходные спот бывает многолюден.",
             "ja":
-                "マンション下は、旭エリアで南にあるポイントよりも波が柔らかいことが多く、長めのボードが自然に合います。海底地形は頻繁に変わりますが、条件が整えば100メートルほどのロングライドができることもあります。北東側の最初のテトラポッド列に守られた一角は「シルバー」と呼ばれ、小さく整った穏やかな波が立つため、初心者が多く集まります。「シルバー」という名前は、高齢者を指す言葉とのつながりに由来しています。週末は混雑することがあります。",
+                "旭エリアの飯岡海岸にあるポイントです。マンション下は、旭エリアで南にあるポイントよりも波が柔らかいことが多く、長めのボードが自然に合います。海底地形は頻繁に変わりますが、条件が整えば100メートルほどのロングライドができることもあります。北東側の最初のテトラポッド列に守られた一角は「シルバー」と呼ばれ、小さく整った穏やかな波が立つため、初心者が多く集まります。「シルバー」という名前は、高齢者を指す言葉とのつながりに由来しています。週末は混雑することがあります。",
         },
         "facts": {
             "en": [
-                ["Area", "Chiba North · Iioka"],
                 ["Break", "beach break between tetrapods"],
                 ["Bottom", "Sand"],
                 ["Min. Level", "beginner"],
@@ -41,7 +43,6 @@ SPOTS = {
                 ["Best board", "longboard"],
             ],
             "ru": [
-                ["Район", "Северная Тиба · Ииока"],
                 ["Брейк", "бич-брейк между тетраподами"],
                 ["Дно", "Песчаное"],
                 ["Мин. уровень", "начинающий"],
@@ -49,7 +50,6 @@ SPOTS = {
                 ["Подходящая доска", "лонгборд"],
             ],
             "ja": [
-                ["エリア", "千葉北・飯岡"],
                 ["ブレイク", "テトラポッドの間のビーチブレイク"],
                 ["海底", "砂地"],
                 ["レベル", "初級者以上"],
@@ -91,15 +91,14 @@ SPOTS = {
         },
         "description": {
             "en":
-                "When the surf has size, faster hollow sections can appear and may suit shortboards; gentler, thicker waves can be better for longboards. Both lefts and rights can run, although the final section often closes out. When the conditions line up, three peaks can form and a tube is possible. Complex currents develop around the tetrapods: choose a paddle-out that stays clear of riders, and take particular care outside the blocks.",
+                "This spot lies on the Iioka coast in the Asahi area. When the surf has size, faster hollow sections can appear and may suit shortboards; gentler, thicker waves can be better for longboards. Both lefts and rights can run, although the final section often closes out. When the conditions line up, three peaks can form and a tube is possible. Complex currents develop around the tetrapods: choose a paddle-out that stays clear of riders, and take particular care outside the blocks.",
             "ru":
-                "Когда свелл набирает размер, могут появляться быстрые холлоу-секции, подходящие для шортбордов; при более мягкой и толстой волне лучше подойдёт лонгборд. Здесь возможны и правые, и левые волны, хотя финальная секция часто закрывается. При удачном совпадении условий могут сформироваться три пика и труба. У тетраподов возникают сложные течения: выбирайте выход в воду так, чтобы не мешать катающимся, и особенно внимательно следите за течением с внешней стороны блоков.",
+                "Спот расположен на побережье Ииока района Асахи. Когда свелл набирает размер, могут появляться быстрые холлоу-секции, подходящие для шортбордов; при более мягкой и толстой волне лучше подойдёт лонгборд. Здесь возможны и правые, и левые волны, хотя финальная секция часто закрывается. При удачном совпадении условий могут сформироваться три пика и труба. У тетраподов возникают сложные течения: выбирайте выход в воду так, чтобы не мешать катающимся, и особенно внимательно следите за течением с внешней стороны блоков.",
             "ja":
-                "信号下では、サイズが上がると掘れた速いセクションが現れ、ショートボード向きになることがあります。緩やかで厚めの波ではロングボードにも向きます。レギュラー、グーフィーともに乗れますが、最後のセクションはクローズアウトしやすい傾向があります。条件がそろうと三つのピークができ、チューブになることもあります。テトラポッド周辺には複雑なカレントがあるため、ライディングしている人の妨げにならないルートで沖へ出て、特にブロックのアウト側では流れをよく確認してください。",
+                "旭エリアの飯岡海岸にあるポイントです。信号下では、サイズが上がると掘れた速いセクションが現れ、ショートボード向きになることがあります。緩やかで厚めの波ではロングボードにも向きます。レギュラー、グーフィーともに乗れますが、最後のセクションはクローズアウトしやすい傾向があります。条件がそろうと三つのピークができ、チューブになることもあります。テトラポッド周辺には複雑なカレントがあるため、ライディングしている人の妨げにならないルートで沖へ出て、特にブロックのアウト側では流れをよく確認してください。",
         },
         "facts": {
             "en": [
-                ["Area", "Chiba North · Iioka"],
                 ["Break", "hollow beach break"],
                 ["Bottom", "Sand"],
                 ["Level", "beginner to advanced, depending on conditions"],
@@ -109,7 +108,6 @@ SPOTS = {
                 ["Best board", "longboard, funboard, shortboard"],
             ],
             "ru": [
-                ["Район", "Северная Тиба · Ииока"],
                 ["Брейк", "холлоу-бич-брейк"],
                 ["Дно", "Песчаное"],
                 ["Уровень", "от начинающего до продвинутого — по условиям"],
@@ -119,7 +117,6 @@ SPOTS = {
                 ["Подходящая доска", "лонгборд, фанборд, шортборд"],
             ],
             "ja": [
-                ["エリア", "千葉北・飯岡"],
                 ["ブレイク", "ホローなビーチブレイク"],
                 ["海底", "砂地"],
                 ["レベル", "初級〜上級（コンディション次第）"],
@@ -160,15 +157,14 @@ SPOTS = {
         },
         "description": {
             "en":
-                "The area in front of the Shiosai Hotel is easily accessible — there is free parking, restrooms, and showers. The waves here are higher and steeper than at the spots further north, and they often close out.",
+                "This spot lies on the Iioka coast in the Asahi area. The area in front of the Shiosai Hotel is easily accessible — there is free parking, restrooms, and showers. The waves here are higher and steeper than at the spots further north, and they often close out.",
             "ru":
-                "Область перед гостиницей Сиёсай имеет удобный доступ — есть бесплатная парковка, туалет и душ. Волны здесь выше и круче, чем на спотох севернее, но часто бывает клоз-аут.",
+                "Спот расположен на побережье Ииока района Асахи. Область перед гостиницей Сиёсай имеет удобный доступ — есть бесплатная парковка, туалет и душ. Волны здесь выше и круче, чем на спотох севернее, но часто бывает клоз-аут.",
             "ja":
-                "潮騒ホテルの前のエリアはアクセスが良く、無料駐車場、トイレ、シャワーが完備されています。ここは、さらに北にあるスポットよりも高く、ホレタ波がたちやすく、ダンパーになりやすいです。",
+                "旭エリアの飯岡海岸にあるポイントです。潮騒ホテルの前のエリアはアクセスが良く、無料駐車場、トイレ、シャワーが完備されています。ここは、さらに北にあるスポットよりも高く、ホレタ波がたちやすく、ダンパーになりやすいです。",
         },
         "facts": {
             "en": [
-                ["Area", "Chiba North · Iioka"],
                 ["Break", "beach break between tetrapods"],
                 ["Bottom", "Sand"],
                 ["Min. Level", "intermediate"],
@@ -176,7 +172,6 @@ SPOTS = {
                 ["Best board", "shortboard, funboard"],
             ],
             "ru": [
-                ["Район", "Северная Тиба · Ииока"],
                 ["Брейк", "бич-брейк между тетраподами"],
                 ["Дно", "Песчаное"],
                 ["Мин. уровень", "средний"],
@@ -184,7 +179,6 @@ SPOTS = {
                 ["Подходящая доска", "шортборд, фанборд"],
             ],
             "ja": [
-                ["エリア", "千葉北・飯岡"],
                 ["ブレイク", "テトラポッドの間のビーチブレイク"],
                 ["海底", "砂地"],
                 ["レベル", "中級者以上"],
@@ -228,15 +222,14 @@ SPOTS = {
         },
         "description": {
             "en":
-                "Kanpomae, also known as Nakayarihama, is an open sandy beach facing south-south-east. East through south swell reaches the shallow banks, where smaller days tend to be mellow and forgiving enough for longer boards. Once the surf rises above head high, the peaks can become wide and close out more often. The line-up can be busy and has a local character, so watch the break first, follow the established order, and give people space. Check the rightward current when the swell has size.",
+                "Kanpomae, also known as Nakayarihama, is an open sandy beach facing south-east. East through south swell reaches the shallow banks, where smaller days tend to be mellow and forgiving enough for longer boards. Once the surf rises above head high, the peaks can become wide and close out more often. The line-up can be busy and has a local character, so watch the break first, follow the established order, and give people space. Check the rightward current when the swell has size.",
             "ru":
-                "Канпомаэ, также известный как Накаярихама, — открытый песчаный пляж, обращённый на юго-юго-восток. Свелл с востока до юга приходит к пологим банкам; в небольшой день волна здесь обычно мягкая и подходит для длинных досок. При размере выше головы пики становятся шире и чаще закрываются. В лайн-апе бывает многолюдно, а у места выраженный локальный характер: сначала понаблюдайте за волной, соблюдайте порядок и оставляйте другим пространство. При большом свелле следите за течением вправо.",
+                "Канпомаэ, также известный как Накаярихама, — открытый песчаный пляж, обращённый на юго-восток. Свелл с востока до юга приходит к пологим банкам; в небольшой день волна здесь обычно мягкая и подходит для длинных досок. При размере выше головы пики становятся шире и чаще закрываются. В лайн-апе бывает многолюдно, а у места выраженный локальный характер: сначала понаблюдайте за волной, соблюдайте порядок и оставляйте другим пространство. При большом свелле следите за течением вправо.",
             "ja":
-                "かんぽ前は中谷里浜とも呼ばれる、南南東に開いた砂浜です。東〜南うねりが遠浅のバンクに入り、小さい日は厚く穏やかな波になりやすいため、長めのボードにも合います。頭を超えるサイズではピークがワイドになり、クローズアウトも増えます。ラインナップは混みやすくローカル色もあるため、入水前に波を観察し、順番を守って周囲に十分なスペースを譲りましょう。サイズがある日は右へのカレントにも注意が必要です。",
+                "かんぽ前は中谷里浜とも呼ばれる、南東に開いた砂浜です。東〜南うねりが遠浅のバンクに入り、小さい日は厚く穏やかな波になりやすいため、長めのボードにも合います。頭を超えるサイズではピークがワイドになり、クローズアウトも増えます。ラインナップは混みやすくローカル色もあるため、入水前に波を観察し、順番を守って周囲に十分なスペースを譲りましょう。サイズがある日は右へのカレントにも注意が必要です。",
         },
         "facts": {
             "en": [
-                ["Area", "Chiba North · Asahi"],
                 ["Break", "shallow beach break"],
                 ["Bottom", "Sand"],
                 ["Level", "beginner to advanced, depending on conditions"],
@@ -245,7 +238,6 @@ SPOTS = {
                 ["Best board", "longboard, funboard, shortboard"],
             ],
             "ru": [
-                ["Район", "Северная Тиба · Асахи"],
                 ["Брейк", "пологий бич-брейк"],
                 ["Дно", "Песчаное"],
                 ["Уровень", "от начинающего до продвинутого — по условиям"],
@@ -254,7 +246,6 @@ SPOTS = {
                 ["Подходящая доска", "лонгборд, фанборд, шортборд"],
             ],
             "ja": [
-                ["エリア", "千葉北・旭"],
                 ["ブレイク", "遠浅のビーチブレイク"],
                 ["海底", "砂地"],
                 ["レベル", "初級〜上級（コンディション次第）"],
@@ -305,7 +296,6 @@ SPOTS = {
         },
         "facts": {
             "en": [
-                ["Area", "Chiba North · Sosa"],
                 ["Break", "shallow beach break"],
                 ["Bottom", "Sand"],
                 ["Level", "beginner to advanced, depending on conditions"],
@@ -313,7 +303,6 @@ SPOTS = {
                 ["Best board", "longboard, funboard, shortboard"],
             ],
             "ru": [
-                ["Район", "Северная Тиба · Соса"],
                 ["Брейк", "пологий бич-брейк"],
                 ["Дно", "Песчаное"],
                 ["Уровень", "от начинающего до продвинутого — по условиям"],
@@ -321,7 +310,6 @@ SPOTS = {
                 ["Подходящая доска", "лонгборд, фанборд, шортборд"],
             ],
             "ja": [
-                ["エリア", "千葉北・匝瑳"],
                 ["ブレイク", "遠浅のビーチブレイク"],
                 ["海底", "砂地"],
                 ["レベル", "初級〜上級（コンディション次第）"],
@@ -368,7 +356,6 @@ SPOTS = {
         },
         "facts": {
             "en": [
-                ["Area", "Chiba North · Sosa"],
                 ["Break", "shallow beach break"],
                 ["Bottom", "Sand"],
                 ["Level", "beginner to advanced, depending on conditions"],
@@ -376,7 +363,6 @@ SPOTS = {
                 ["Best board", "longboard, funboard, shortboard"],
             ],
             "ru": [
-                ["Район", "Северная Тиба · Соса"],
                 ["Брейк", "пологий бич-брейк"],
                 ["Дно", "Песчаное"],
                 ["Уровень", "от начинающего до продвинутого — по условиям"],
@@ -384,7 +370,6 @@ SPOTS = {
                 ["Подходящая доска", "лонгборд, фанборд, шортборд"],
             ],
             "ja": [
-                ["エリア", "千葉北・匝瑳"],
                 ["ブレイク", "遠浅のビーチブレイク"],
                 ["海底", "砂地"],
                 ["レベル", "初級〜上級（コンディション次第）"],
@@ -413,6 +398,13 @@ SPOTS = {
             },
         },
     },
+    "yakata": {
+        "area": "sakuta",
+        "title": {"en": "Yakata", "ru": "Яката", "ja": "屋形"},
+        "coordinates": [35.60769, 140.53280],
+        "wind": "W-N",
+        "swell": "NE-SSW",
+    },
     "motosuka": {
         "area": "sakuta",
         "title": {
@@ -436,7 +428,6 @@ SPOTS = {
         },
         "facts": {
             "en": [
-                ["Area", "Chiba North · Sakuta"],
                 ["Break", "open beach break"],
                 ["Bottom", "Sand"],
                 ["Level", "beginner to intermediate"],
@@ -444,7 +435,6 @@ SPOTS = {
                 ["Best board", "shortboard, funboard, longboard"],
             ],
             "ru": [
-                ["Район", "Северная Тиба · Сакута"],
                 ["Брейк", "открытый бич-брейк"],
                 ["Дно", "Песчаное"],
                 ["Уровень", "начинающий — средний"],
@@ -452,7 +442,6 @@ SPOTS = {
                 ["Подходящая доска", "шортборд, фанборд, лонгборд"],
             ],
             "ja": [
-                ["エリア", "千葉北・作田"],
                 ["ブレイク", "開けたビーチブレイク"],
                 ["海底", "砂地"],
                 ["レベル", "初級〜中級"],
@@ -504,7 +493,6 @@ SPOTS = {
         },
         "facts": {
             "en": [
-                ["Area", "Chiba North · Kujukuri"],
                 ["Break", "wide beach break"],
                 ["Bottom", "Sand"],
                 ["Level", "beginner to advanced, depending on conditions"],
@@ -512,7 +500,6 @@ SPOTS = {
                 ["Best board", "shortboard, funboard, longboard"],
             ],
             "ru": [
-                ["Район", "Северная Тиба · Кудзюкури"],
                 ["Брейк", "широкий бич-брейк"],
                 ["Дно", "Песчаное"],
                 ["Уровень", "от начинающего до продвинутого — по условиям"],
@@ -520,7 +507,6 @@ SPOTS = {
                 ["Подходящая доска", "шортборд, фанборд, лонгборд"],
             ],
             "ja": [
-                ["エリア", "千葉北・九十九里"],
                 ["ブレイク", "広いビーチブレイク"],
                 ["海底", "砂地"],
                 ["レベル", "初級〜上級（コンディション次第）"],
@@ -572,7 +558,6 @@ SPOTS = {
         },
         "facts": {
             "en": [
-                ["Area", "Chiba North · Kujukuri"],
                 ["Break", "shallow beach break"],
                 ["Bottom", "Sand"],
                 ["Level", "beginner to intermediate"],
@@ -581,7 +566,6 @@ SPOTS = {
                 ["Best board", "longboard"],
             ],
             "ru": [
-                ["Район", "Северная Тиба · Кудзюкури"],
                 ["Брейк", "пологий бич-брейк"],
                 ["Дно", "Песчаное"],
                 ["Уровень", "начинающий — средний"],
@@ -590,7 +574,6 @@ SPOTS = {
                 ["Подходящая доска", "лонгборд"],
             ],
             "ja": [
-                ["エリア", "千葉北・九十九里"],
                 ["ブレイク", "遠浅のビーチブレイク"],
                 ["海底", "砂地"],
                 ["レベル", "初級〜中級"],
@@ -643,7 +626,6 @@ SPOTS = {
         },
         "facts": {
             "en": [
-                ["Area", "Chiba North · Ichinomiya"],
                 ["Break", "shallow beach break"],
                 ["Bottom", "Sand"],
                 ["Level", "beginner to advanced, depending on conditions"],
@@ -652,7 +634,6 @@ SPOTS = {
                 ["Best board", "longboard, funboard, shortboard"],
             ],
             "ru": [
-                ["Район", "Северная Тиба · Итиномия"],
                 ["Брейк", "пологий бич-брейк"],
                 ["Дно", "Песчаное"],
                 ["Уровень", "от начинающего до продвинутого — по условиям"],
@@ -661,7 +642,6 @@ SPOTS = {
                 ["Подходящая доска", "лонгборд, фанборд, шортборд"],
             ],
             "ja": [
-                ["エリア", "千葉北・一宮"],
                 ["ブレイク", "遠浅のビーチブレイク"],
                 ["海底", "砂地"],
                 ["レベル", "初級〜上級（コンディション次第）"],
@@ -714,7 +694,6 @@ SPOTS = {
         },
         "facts": {
             "en": [
-                ["Area", "Chiba North · Ichinomiya"],
                 ["Break", "shallow beach break"],
                 ["Bottom", "Sand"],
                 ["Level", "beginner to advanced, depending on conditions"],
@@ -723,7 +702,6 @@ SPOTS = {
                 ["Best board", "longboard, funboard"],
             ],
             "ru": [
-                ["Район", "Северная Тиба · Итиномия"],
                 ["Брейк", "пологий бич-брейк"],
                 ["Дно", "Песчаное"],
                 ["Уровень", "от начинающего до продвинутого — по условиям"],
@@ -732,7 +710,6 @@ SPOTS = {
                 ["Подходящая доска", "лонгборд, фанборд"],
             ],
             "ja": [
-                ["エリア", "千葉北・一宮"],
                 ["ブレイク", "遠浅のビーチブレイク"],
                 ["海底", "砂地"],
                 ["レベル", "初級〜上級（コンディション次第）"],
@@ -880,6 +857,20 @@ SPOTS = {
             }
         },
     },
+    "ubara": {
+        "area": "katsuura",
+        "title": {"en": "Ubara", "ru": "Убара", "ja": "鵜原"},
+        "coordinates": [35.13747, 140.27427],
+        "wind": "NNW-ENE",
+        "swell": "SSE-SW",
+    },
+    "kamogawa": {
+        "area": "kamogawa",
+        "title": {"en": "Kamogawa", "ru": "Камогава", "ja": "鴨川"},
+        "coordinates": [35.10814, 140.11027],
+        "wind": "WSW-N",
+        "swell": "E-SSW",
+    },
     "wadaura": {
         "area": "south-boso",
         "title": {
@@ -966,13 +957,14 @@ SPOTS = {
 
 
 def spots_in_area(area):
-    """Return (id, record) pairs in catalogue order."""
-    return [(spot_id, spot) for spot_id, spot in SPOTS.items() if spot["area"] == area]
+    """Return public (id, record) pairs in catalogue order."""
+    return [(spot_id, spot) for spot_id, spot in SPOTS.items()
+            if spot.get("description") and spot.get("area") == area]
 
 
 def spot_url(spot_id):
-    """Relative page URL, or None for a spot only named in an area guide."""
-    if "description" not in SPOTS[spot_id]:
+    """Relative page URL, or None for a history-only spot."""
+    if not SPOTS[spot_id].get("description"):
         return None
     return spot_id.replace(" ", "-") + "/index.html"
 

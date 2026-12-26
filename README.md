@@ -125,6 +125,11 @@ This is an archive of model estimates, not station observations or an exact old
 forecast issuance. Availability varies by location and date. The page offers dates
 from 2022 through yesterday and shows missing values as dashes with grey dots.
 The selected spot and timestamp are preserved in the URL and language links.
+History-only spots can be added to `SPOTS` with just localized `title` (en/ru/ja),
+`coordinates`, `wind` and `swell`. Omitting `description` keeps them off public
+area lists, maps and comparison tables; they need no page wrappers. An optional
+`area` adds the district prefix in the historical selector (for example,
+Sambu — Yakata / 山武 — 屋形).
 The historical table additionally compares available peak periods.
 MFWAM swell and combined-wave peak periods remain separate from the combined-wave
 peak period queried from ECMWF WAM; missing values are never substituted across models.

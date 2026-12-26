@@ -77,12 +77,13 @@ print(f'<p>{e(ui["about"])}</p>')
 print('<form class="history-controls" id="history-controls">')
 print(f'<label>{e(ui["spot"])}<select name="spot" required>')
 for spot_id, spot in SPOTS.items():
-    if not spot.get("coordinates") or not spot.get("summary"):
+    if not spot.get("coordinates") or not spot.get("title"):
         continue
     lat, lon = spot["coordinates"]
     name = spot["title"][lang]
-    area = S.AREAS_META[spot["area"]][lang]
-    print(f'<option value="{e(spot_id, quote=True)}" data-name="{e(name, quote=True)}" data-lat="{lat}" data-lon="{lon}" data-clean-wind="{e(spot.get("wind", ""), quote=True)}" data-swell-range="{e(spot.get("swell", ""), quote=True)}">{e(area)} — {e(name)}</option>')
+    area = S.AREAS_META.get(spot.get("area"), {}).get(lang)
+    label = f"{area} — {name}" if area else name
+    print(f'<option value="{e(spot_id, quote=True)}" data-name="{e(name, quote=True)}" data-lat="{lat}" data-lon="{lon}" data-clean-wind="{e(spot.get("wind", ""), quote=True)}" data-swell-range="{e(spot.get("swell", ""), quote=True)}">{e(label)}</option>')
 print('</select></label>')
 print(f'<label>{e(ui["date"])}<input type="date" name="date" min="2022-01-01" required></label>')
 print(f'<label>{e(ui["time"])}<input type="time" name="time" step="3600" value="09:00" required></label>')
