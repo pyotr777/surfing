@@ -28,15 +28,15 @@
     const weather = new URL(history ? 'https://historical-forecast-api.open-meteo.com/v1/forecast' : 'https://api.open-meteo.com/v1/forecast');
     weather.search = new URLSearchParams({...common, hourly: 'wind_speed_10m,wind_direction_10m', wind_speed_unit: 'ms'});
     const marine = new URL(history ? 'https://historical-forecast-api.open-meteo.com/v1/forecast' : 'https://marine-api.open-meteo.com/v1/marine');
-    marine.search = new URLSearchParams({...common, hourly: 'wind_wave_height,wind_wave_direction,wind_wave_period,swell_wave_height,swell_wave_direction,swell_wave_period'});
+    marine.search = new URLSearchParams({...common, hourly: 'wind_wave_height,wind_wave_direction,wind_wave_period,swell_wave_height,swell_wave_direction,swell_wave_period,secondary_swell_wave_height,secondary_swell_wave_direction,secondary_swell_wave_period'});
     if (history) {
       marine.searchParams.set('models', 'meteofrance_wave');
       marine.searchParams.set('cell_selection', 'sea');
-      marine.searchParams.set('hourly', marine.searchParams.get('hourly') + ',secondary_swell_wave_height,secondary_swell_wave_direction,secondary_swell_wave_period,swell_wave_peak_period,wave_peak_period');
+      marine.searchParams.set('hourly', marine.searchParams.get('hourly') + ',swell_wave_peak_period,wave_peak_period');
     }
     const peak = new URL('https://historical-forecast-api.open-meteo.com/v1/forecast');
     if (history) peak.search = new URLSearchParams({...common, models: 'ecmwf_wam', cell_selection: 'sea', hourly: 'wave_peak_period'});
-    const historyLabels = {
+    const waveLabels = {
       ru: {secondary: 'Вторичный свелл', swellPeak: 'Пиковый период свелла · MFWAM', wavePeak: 'Пиковый период волн · MFWAM', otherPeak: 'Пиковый период волн · ECMWF', note: 'Вторичный свелл: направление, высота и период. Пик свелла относится к свеллу, пик волн — ко всему волнению. Прочерк означает отсутствие данных.'},
       en: {secondary: 'Secondary swell', swellPeak: 'Swell peak period · MFWAM', wavePeak: 'Wave peak period · MFWAM', otherPeak: 'Wave peak period · ECMWF', note: 'Secondary swell: direction, height and period. Swell peak refers to swell; wave peak covers the combined sea state. A dash means no data is available.'},
       ja: {secondary: '第2うねり', swellPeak: 'うねりのピーク周期 · MFWAM', wavePeak: '全波のピーク周期 · MFWAM', otherPeak: '全波のピーク周期 · ECMWF', note: '第2うねりは波向・波高・周期を表示します。うねりのピーク周期と、風波を含む全波のピーク周期は異なります。「—」はデータなしを示します。'}
@@ -343,20 +343,20 @@
           const abbreviation = prefix === 'wind_wave' ? {ru: {short: 'В.волны', full: 'Ветровые волны'}, en: {short: 'W.waves', full: 'Wind waves'}}[lang] : null;
           row(label, d == null && h == null && p == null ? copy.empty : `${direction(d)} · ${number(h, 2)} m · ${number(p)} s`, !valid(p) ? 'grey' : prefix === 'wind_wave' ? windWaveStatus(d, h, swellRange) : swellStatus(d, h, p, swellRange), abbreviation);
         }
+        const secondaryDirection = value(sea, 'secondary_swell_wave_direction', timestamp);
+        const secondaryHeight = value(sea, 'secondary_swell_wave_height', timestamp);
+        const secondaryPeriod = value(sea, 'secondary_swell_wave_period', timestamp);
+        row(waveLabels.secondary, secondaryDirection == null && secondaryHeight == null && secondaryPeriod == null ? '—' : `${direction(secondaryDirection)} · ${number(secondaryHeight, 2)} m · ${number(secondaryPeriod, 2)} s`);
         if (history) {
-          const d = value(sea, 'secondary_swell_wave_direction', timestamp);
-          const h = value(sea, 'secondary_swell_wave_height', timestamp);
-          const p = value(sea, 'secondary_swell_wave_period', timestamp);
-          row(historyLabels.secondary, d == null && h == null && p == null ? '—' : `${direction(d)} · ${number(h, 2)} m · ${number(p, 2)} s`);
           const periodText = n => n == null ? '—' : `${number(n, 2)} s`;
-          row(historyLabels.swellPeak, periodText(value(sea, 'swell_wave_peak_period', timestamp)));
-          row(historyLabels.wavePeak, periodText(value(sea, 'wave_peak_period', timestamp)));
-          row(historyLabels.otherPeak, periodText(value(peakData, 'wave_peak_period', timestamp)));
+          row(waveLabels.swellPeak, periodText(value(sea, 'swell_wave_peak_period', timestamp)));
+          row(waveLabels.wavePeak, periodText(value(sea, 'wave_peak_period', timestamp)));
+          row(waveLabels.otherPeak, periodText(value(peakData, 'wave_peak_period', timestamp)));
         }
         const tide = tideFrames[index];
         row(tideCopy.level, tide?.height == null ? '—' : `${tide.trend ? tide.trend + ' ' : ''}${number(tide.height, 2)} m`);
       }
-      if (history) add(content, 'p', historyLabels.note, 'forecast-note');
+      if (history) add(content, 'p', waveLabels.note, 'forecast-note');
       if (!hasTides) add(content, 'p', tideCopy.missing, 'forecast-note');
       drawLegend(content);
       add(content, 'p', copy.note, 'forecast-note');

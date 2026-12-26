@@ -41,7 +41,10 @@ function renderer(api, lang = 'ru', mode = 'live', weatherFails = false) {
     const fields = new URL(url).searchParams.get('hourly').split(',');
     const times = mode === 'history' ? [Number(root.dataset.timestamp)] : [15, 18, 21].map(h => stamp(`2026-12-26T${h}:00:00`));
     const hourly = {time: times};
-    for (const field of fields) hourly[field] = times.map(() => field.includes('direction') ? 180 : field.includes('period') ? 9 : 1);
+    for (const field of fields) {
+      const value = field.startsWith('secondary_swell_wave_') ? (field.endsWith('direction') ? 135 : field.endsWith('period') ? 11.2 : .45) : field.includes('direction') ? 180 : field.includes('period') ? 9 : 1;
+      hourly[field] = times.map(() => value);
+    }
     return {ok: true, json: async () => ({hourly})};
   };
   vm.runInNewContext(forecastSource, {window: {SpotTides: api}, document: {querySelector: () => root, createElement: t => new Element(t), createElementNS: (_, t) => new Element(t)}, fetch, URL, URLSearchParams, Date: FixedDate, Intl, AbortSignal});
@@ -94,25 +97,37 @@ function renderer(api, lang = 'ru', mode = 'live', weatherFails = false) {
   for (const lang of ['ru', 'en', 'ja']) {
     const view = renderer(api, lang); await tick(); await tick();
     const nodes = all(view.content), graphs = nodes.filter(e => e.attrs.class === 'forecast-tide');
-    assert.equal(graphs.length, 3); assert.equal(nodes.filter(e => e.tag === 'tr').length, 12);
+    assert.equal(graphs.length, 3); assert.equal(nodes.filter(e => e.tag === 'tr').length, 15);
     assert.equal(graphs[0].attrs['data-end'], graphs[1].attrs['data-start']);
     assert.equal(graphs[0].attrs['data-max'], graphs[2].attrs['data-max']);
     assert(text(view.content).includes('1.31 m'));
     assert(text(view.content).includes({ru: 'Уровень воды', en: 'Tide level', ja: '潮位'}[lang]));
     assert(text(view.content).includes('00:29')); assert.equal(view.calls.length, 2);
+    const marineFields = new URL(view.calls[1]).searchParams.get('hourly').split(',');
+    for (const field of ['height', 'direction', 'period']) assert(marineFields.includes(`secondary_swell_wave_${field}`));
+    const secondaryLabel = {ru: 'Вторичный свелл', en: 'Secondary swell', ja: '第2うねり'}[lang];
+    for (const table of nodes.filter(e => e.tag === 'table')) {
+      const rows = all(table).filter(e => e.tag === 'tr');
+      const secondary = rows.filter(row => text(row.children[0]).trim() === secondaryLabel);
+      assert.equal(secondary.length, 1);
+      assert.equal(text(secondary[0].children[1]).trim(), 'SE · 0.45 m · 11.2 s');
+      assert.equal(text(rows.at(-1).children[0]).trim(), {ru: 'Уровень воды', en: 'Tide level', ja: '潮位'}[lang]);
+    }
   }
   const history = renderer(api, 'en', 'history'); assert.equal(history.calls.length, 0);
   history.load(); await tick(); await tick();
   assert.equal(all(history.content).filter(e => e.tag === 'tr').length, 8);
   assert.equal(all(history.content).filter(e => e.attrs.class === 'forecast-tide').length, 1);
   assert.equal(history.calls.length, 3);
+  assert.equal(all(history.content).filter(e => e.tag === 'tr' && text(e.children[0]).trim() === 'Secondary swell').length, 1);
   const noTides = renderer({load: async () => null}); await tick(); await tick();
-  assert.equal(all(noTides.content).filter(e => e.tag === 'tr').length, 12);
+  assert.equal(all(noTides.content).filter(e => e.tag === 'tr').length, 15);
   assert.equal(all(noTides.content).filter(e => e.attrs.class === 'forecast-tide').length, 0);
   assert(text(noTides.content).includes('Нет данных о приливах'));
   const noWeather = renderer(api, 'en', 'live', true); await tick(); await tick();
   assert.equal(all(noWeather.content).filter(e => e.attrs.class === 'forecast-tide').length, 3);
   assert(text(noWeather.content).includes('1.31 m'));
+  for (const row of all(noWeather.content).filter(e => e.tag === 'tr' && text(e.children[0]).trim() === 'Secondary swell')) assert.equal(text(row.children[1]).trim(), '—');
   const unavailable = tideContext(async () => ({ok: false, status: 404}));
   assert.equal(await unavailable.api.load(35.18, 140.35, times), null);
   assert.equal(await api.load(35.18, 140.35, [stamp('2028-06-01T12:00:00')]), null);

@@ -113,6 +113,9 @@ render the diagrams, values, colour scales and status explanations in all three
 languages. The spot's coordinates, clean-wind range (`wind`) and swell range
 (`swell`) come from `SPOTS`; missing inputs produce grey status dots.
 The diagrams show offshore swell, not measured breaking wave heights at the beach.
+All forecast tables also list secondary swell direction, height and period when
+available, with a dash for missing values. This extra row does not change the diagram
+or condition ratings; the tide row remains last.
 
 The Spots overview also links to `spots/history.html` (and its translated pages).
 Visitors choose a spot and an hourly timestamp in Japan time to display the same
@@ -122,7 +125,7 @@ This is an archive of model estimates, not station observations or an exact old
 forecast issuance. Availability varies by location and date. The page offers dates
 from 2022 through yesterday and shows missing values as dashes with grey dots.
 The selected spot and timestamp are preserved in the URL and language links.
-The historical table also compares secondary swell and available peak periods.
+The historical table additionally compares available peak periods.
 MFWAM swell and combined-wave peak periods remain separate from the combined-wave
 peak period queried from ECMWF WAM; missing values are never substituted across models.
 These extra rows are for comparison and do not alter the diagram or condition ratings.
