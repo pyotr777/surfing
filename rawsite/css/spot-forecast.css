@@ -15,8 +15,9 @@
 .forecast-legend { font-size: .9rem; margin: 1.5rem 0; }
 .forecast-legend summary { cursor: pointer; font-weight: 600; }
 .forecast-legend p { margin: .65rem 0; }
-.forecast-colour-scale { display: flex; max-width: 620px; gap: 3px; }
-.forecast-colour-scale span { flex: 1; min-width: 0; text-align: center; font: .75rem system-ui, sans-serif; padding-top: .3rem; }
+.forecast-colour-scale { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); max-width: 620px; gap: 4px; padding-bottom: 1.5rem; }
+.forecast-colour-swatch { position: relative; display: block; min-width: 0; height: 18px; }
+.forecast-colour-boundary { position: absolute; top: calc(100% + .4rem); left: calc(100% + 2px); transform: translateX(-50%); white-space: nowrap; font: .8rem system-ui, sans-serif; }
 .forecast-values { margin: 1rem 0 0; font-size: .85rem; line-height: 1.5; border-top: 1px solid #e3e9e6; }
 .forecast-values th, .forecast-values td { padding: .5rem 0; vertical-align: top; border-bottom: 1px solid #e3e9e6; }
 .forecast-values th { font-weight: 600; text-align: left; padding-right: .6rem; }

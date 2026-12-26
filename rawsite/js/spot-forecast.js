@@ -175,8 +175,8 @@
       en: {legend: 'Reading the diagram', layers: 'Inner disc: swell. Outer ring: wind waves. Triangles mark where waves come from: solid for swell, outlined for wind waves.', period: 'Longer periods have wider, more widely spaced lines.', height: 'Colour: wave height, m', wind: 'Arrow shows air movement; number is wind speed in m/s.', north: 'N', east: 'E', south: 'S', west: 'W', aria: 'Wave, wind and tide conditions'},
       ja: {legend: '図の見方', layers: '内側はうねり、外側は風波。三角は波が来る方向を示します。塗りつぶしはうねり、輪郭は風波です。', period: '周期が長いほど線が太く、間隔が広くなります。', height: '色：波高（m）', wind: '矢印は風が進む方向、数字は風速（m/s）です。', north: '北', east: '東', south: '南', west: '西', aria: '波・風・潮位の予報'}
     }[lang];
-    const heights = [0, 0.2, 0.5, 0.8, 1.1, 1.5, 2];
-    const colours = ['#56bfc6', '#369fae', '#3780b2', '#4c4eb0', '#8252ad', '#b952b0', '#bd3f28'];
+    const heights = [0, 0.3, 0.5, 0.7, 1, 1.3, 1.6, 2];
+    const colours = ['#c0e0e0', '#a6ddda', '#75d3e1', '#2eb1e1', '#2c87e8', '#3950cc', '#ab61c8', '#bd3f28'];
     const waveColour = height => colours[heights.reduce((i, h, j) => (j === heights.length - 1 ? height > h : height >= h) ? j : i, 0)];
     const svgNS = 'http://www.w3.org/2000/svg';
     const svgElement = (parent, tag, attrs = {}, text = '') => {
@@ -241,7 +241,7 @@
         const marker = svgElement(svg, 'g', {transform: `rotate(${d} 180 180)`});
         // Source bearing clockwise from north. Both triangles point toward the centre.
         const tip = i === 0 ? 76 : 62;
-        svgElement(marker, 'path', {d: `M180 ${tip}l-7 -14h14z`, fill: i === 0 ? '#fff' : colour, stroke: colour, 'stroke-width': 2, 'stroke-linejoin': 'round'});
+        svgElement(marker, 'path', {d: `M180 ${tip}l-7 -14h14z`, fill: i === 0 ? '#fff' : colour, stroke: i === 0 ? colour : '#000', 'stroke-width': i === 0 ? 2 : 1, 'stroke-linejoin': 'round'});
       });
       for (let angle = 0; angle < 360; angle += 22.5) {
         svgElement(svg, 'path', {d: `M180 80v${angle % 90 === 0 ? -8 : -4}`, transform: `rotate(${angle} 180 180)`, stroke: '#7a8583', 'stroke-width': angle % 90 === 0 ? 2 : 1});
@@ -261,8 +261,16 @@
       add(heightLegend, 'p', diagramCopy.height);
       const scale = add(heightLegend, 'div', '', 'forecast-colour-scale');
       colours.forEach((colour, i) => {
-        const swatch = add(scale, 'span', i === heights.length - 1 ? `>${number(heights[i])}` : `${number(heights[i])}–${number(heights[i+1])}`);
-        swatch.style.borderTop = `8px solid ${colour}`;
+        const swatch = add(scale, 'span', '', 'forecast-colour-swatch');
+        swatch.style.backgroundColor = colour;
+        const range = i === heights.length - 1 ? `>${number(heights[i])}` : `${number(heights[i])}–${number(heights[i+1])}`;
+        swatch.setAttribute('role', 'img');
+        swatch.setAttribute('aria-label', `${range} m`);
+        swatch.title = `${range} m`;
+        if (i < colours.length - 1) {
+          const boundary = add(swatch, 'span', number(heights[i + 1]), 'forecast-colour-boundary');
+          boundary.setAttribute('aria-hidden', 'true');
+        }
       });
       const legend = add(parent, 'details', '', 'forecast-legend');
       add(legend, 'summary', diagramCopy.legend);
